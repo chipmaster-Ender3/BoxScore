@@ -5,8 +5,9 @@
 #profBackRede{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;align-self:flex-start}#profBackRede .ico{width:18px;height:18px}
 
 :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
-/* 8.01: app Android em que a janela já fica entre a barra de status e a de navegação, mas o WebView ainda informa as margens: não somar de novo (faixa vazia embaixo da barra) */
-html.noinset { --sat: 0px; --sab: 0px; }
+/* 8.07: no app Android o Placar (que segue o documento) já fica entre as barras do sistema, mas o WebView ainda informa as margens,
+   e a barra de botões somava a de baixo de novo (faixa vazia). Só a barra deixa de somar; as janelas (fixas, que vão até a borda da tela) continuam usando as margens. */
+html.noinset .bar { padding-bottom: 4px; }
 /* 7.15: temas de quadra no placar (Saibro, Grama, Quadra rápida, Noite) */
 .court { display: none; }
 html[data-board] .side { background: var(--court-tex, none) repeat, var(--court-bg); color: var(--on-p); box-shadow: inset 0 0 140px rgba(0,0,0,.28); }
@@ -120,8 +121,7 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .side:focus-visible { outline-color: #fff; outline-offset: -6px; }
 
-.app { position: fixed; inset: 0; display: grid;   /* 8.05: preso às bordas da janela (como a barra da Comunidade), não à altura calculada do documento */
-   grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.app { height: 100%; display: grid;   /* 8.07: volta ao normal — preso às bordas (8.05) passava por baixo das barras do Android */  grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
 .board { display: grid; grid-template-columns: minmax(0, 1fr) clamp(150px, 23vw, 230px) minmax(0, 1fr); min-height: 0; }
 
 /* metades dos jogadores */
@@ -1182,7 +1182,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">BoxScore Beta 8.06 · Placar 4.74.6</p>
+      <p class="note" id="verNote">BoxScore Beta 8.08 · Placar 4.74.8</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -1939,7 +1939,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['BoxScore 8.06 · ' + ua].concat(rows.map(function (r) {
+    return ['BoxScore 8.08 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -2321,9 +2321,9 @@ try { I18N.applyDom(); } catch (e) {}
   function insetFix() {   // 8.01
     try {
       var C = window.Capacitor, and = C && C.getPlatform && C.getPlatform() === 'android';
-      // 8.05: no app Android a janela fica entre a barra de status e a de navegação (prints do S24 Ultra), mas o WebView
-      // informa a margem da barra de navegação (~48 px) por causa do viewport-fit=cover → faixa vazia embaixo. A Comunidade
-      // não tem viewport-fit=cover e por isso não tinha a faixa. No Android as margens do sistema ficam em 0.
+      // 8.05/8.07: no app Android o documento já fica entre a barra de status e a de navegação (prints do S24 Ultra), mas o
+      // WebView ainda informa a margem da barra de navegação (~48 px), que a barra de botões somava de novo → faixa vazia
+      // embaixo. No Android as margens do sistema ficam em 0 (o .app continua com a altura do documento, entre as barras).
       document.documentElement.classList.toggle('noinset', !!and);
       if (and && !insetFix.logged) { insetFix.logged = 1; var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-bottom,0px);width:env(safe-area-inset-top,0px)';
         document.body.appendChild(pr); var rb = pr.getBoundingClientRect(); pr.remove();
@@ -5697,7 +5697,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '8.06', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '8.08', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -6605,7 +6605,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '8.06', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '8.08', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
