@@ -231,6 +231,9 @@
   function sessionTake() { if (!S) return JSON.stringify({ ok: false }); var o = { ok: true, changed: S.changed, points: S.n, G: S.G, wq: S.wq }; return JSON.stringify(o); }
   /* 7.94: placar para o relógio (protocolo v2, /bx/score — docs/relogio-protocolo.md). Mesmos números do ao vivo (liveDoc).
      s = games de cada set (super tie-break: os pontos do desempate) e, se a partida não acabou, o set atual por último. */
+  // 8.00 (relógio 0.7): idioma escolhido no app, para o relógio mostrar os textos nele
+  var WLANGS = { 'pt-BR': 1, 'pt-PT': 1, en: 1, es: 1, fr: 1, de: 1 };
+  function wearLang() { var l = ''; try { l = root.I18N && root.I18N.lang ? root.I18N.lang() : ''; } catch (e) {} return WLANGS[l] ? l : 'pt-BR'; }
   function wearScore(G, id, q) {
     if (!G || !G.state) return JSON.stringify({ v: 2, on: 0 });
     var s = G.state, m = G.meta || {}, d = E().display(s), over = s.winner !== null, n = function (x) { return +x | 0; }, nm = m.names || [];
@@ -238,7 +241,7 @@
     if (!over) sets.push([n(s.games[0]), n(s.games[1])]);
     return JSON.stringify({ v: 2, id: String(id || '').slice(0, 40), q: q | 0, on: 1, end: over ? 1 : 0,
       n: [String(nm[0] || '').slice(0, 40), String(nm[1] || '').slice(0, 40)], s: sets.slice(-5),
-      p: over ? ['', ''] : [String(d.points[0]), String(d.points[1])], sv: over ? -1 : (d.server === 0 || d.server === 1 ? d.server : -1), k: liveStake(s).t });
+      p: over ? ['', ''] : [String(d.points[0]), String(d.points[1])], sv: over ? -1 : (d.server === 0 || d.server === 1 ? d.server : -1), k: liveStake(s).t, l: wearLang() });
   }
   function sessionWear() { if (!S) return JSON.stringify({ v: 2, on: 0 }); S.wq++; return wearScore(S.G, S.wid, S.wq); }
 
