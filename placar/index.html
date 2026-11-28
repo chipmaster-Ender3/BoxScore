@@ -1177,7 +1177,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">BoxScore Beta 7.98 · Placar 4.72.1</p>
+      <p class="note" id="verNote">BoxScore Beta 7.99 · Placar 4.73.0</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -1934,7 +1934,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['BoxScore 7.98 · ' + ua].concat(rows.map(function (r) {
+    return ['BoxScore 7.99 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -2276,6 +2276,41 @@ try { I18N.applyDom(); } catch (e) {}
     wear.key = key; wear.q++;
     w.score(BXCore.wearScore(G, id, wear.q));
   }
+  // 7.99 (relógio 0.5+): foto de cada lado para o círculo do relógio (/bx/photo). JPEG 128×128 (~70%), a mesma foto do Placar;
+  // dupla = as duas fotos lado a lado. Só manda quando a foto ou o jogador muda; o nativo guarda e reenvia a cada /bx/hello.
+  var wph = ['', ''];
+  function wearJpeg(srcs, cb) {
+    if (!srcs.length) { cb(''); return; }
+    var imgs = [], left = srcs.length;
+    function fin() {
+      try {
+        var ok = imgs.filter(Boolean); if (!ok.length) { cb(''); return; }
+        var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), wd = 128 / ok.length;
+        x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128);
+        ok.forEach(function (im, k) {
+          var f = Math.min(im.naturalWidth / wd, im.naturalHeight / 128), sw = wd * f, sh = 128 * f;   // recorte do meio, cobrindo a área
+          x.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, k * wd, 0, wd, 128);
+        });
+        cb(c.toDataURL('image/jpeg', 0.7).split(',')[1] || '');
+      } catch (e) { cb(''); }   // foto de outro site sem permissão (canvas "sujo"): vai sem foto
+    }
+    srcs.forEach(function (src, k) {
+      var im = new Image(); if (!/^data:/.test(src)) im.crossOrigin = 'anonymous';
+      im.onload = function () { imgs[k] = im.naturalWidth ? im : null; if (!--left) fin(); };
+      im.onerror = function () { if (!--left) fin(); };
+      im.src = src;
+    });
+  }
+  function wearPhotos() {
+    var w = window.BXWear; if (!w || !w.photo) return;
+    var m = G.meta || {};
+    [0, 1].forEach(function (i) {
+      var srcs = ((m.pids && m.pids[i]) || []).map(function (id) { var pl = id && P.players[id]; return (pl && pl.photo) || ''; }).filter(Boolean).slice(0, 2);
+      var key = srcs.map(function (x) { return x.length + ':' + x.slice(-24); }).join('|') || '-';
+      if (wph[i] === key) return; wph[i] = key;
+      wearJpeg(srcs, function (b64) { if (wph[i] === key) { w.photo(i, b64); dlog('relogio-foto', 'j' + (i + 1) + ' ' + (b64 ? Math.round(b64.length * .75 / 1024) + 'KB' : 'sem')); } });
+    });
+  }
   window.addEventListener('bx-wear-hello', function (ev) {   // o nativo já respondeu a esse relógio; aqui só guarda o lado e atualiza a tela
     var d = (ev && ev.detail) || {}; dlog('relogio-oi', String(d.node || '').slice(-6) + ' lado ' + d.side);
     BAND.wearSeen(d.node, d.side, false, d.mode === 1 ? 1 : 0); if (!bgHanded) wearSync(true);
@@ -2284,6 +2319,7 @@ try { I18N.applyDom(); } catch (e) {}
     var s = G.state, d = E.display(s), m = G.meta;
     try { bgSync(false); } catch (x) {}
     try { wearSync(false); } catch (x) {}
+    try { wearPhotos(); } catch (x) {}
     try { boardSync(); } catch (x) {}
     try { liveSync(); } catch (x) {}
     for (var i = 0; i < 2; i++) {
@@ -5615,7 +5651,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '7.98', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '7.99', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -6523,7 +6559,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '7.98', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '7.99', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
