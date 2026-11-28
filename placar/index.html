@@ -710,8 +710,9 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
 #fAcct .hint { display: block; margin: 2px 0; }
 /* Beta 3.0 */
 .ulist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
-.ulist li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-.ulist li .grow { flex: 1; min-width: 0; font: 700 16px/1.25 var(--ui); overflow-wrap: anywhere; }
+.ulist li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.ulist li .grow { flex: 1 1 140px; min-width: 120px; font: 700 16px/1.25 var(--ui); overflow-wrap: break-word; }   /* 8.03: com letra grande, os botões descem para a linha de baixo em vez de espremer o nome */
+.ulist li .btn { flex: none; }
 .ulist li .grow small { display: block; font: 500 13px var(--ui); color: var(--muted); }
 .ulist li .btn { min-height: 44px; padding: 0 14px; font-size: 14px; }
 .us-av { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: var(--line); color: var(--muted); display: grid; place-items: center; font: 900 24px var(--display); }
@@ -1180,7 +1181,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">BoxScore Beta 8.02 · Placar 4.74.2</p>
+      <p class="note" id="verNote">BoxScore Beta 8.04 · Placar 4.74.4</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -1937,7 +1938,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['BoxScore 8.02 · ' + ua].concat(rows.map(function (r) {
+    return ['BoxScore 8.04 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -2325,16 +2326,25 @@ try { I18N.applyDom(); } catch (e) {}
   insetFix(); window.addEventListener('resize', insetFix);
   var fitCv = null;
   function fitPts() {
-    var i, p, k = 1;
+    // 8.03: mede e ajusta em até 4 passos, partindo do tamanho que ficou na tela. Assim funciona mesmo quando o Android aumenta
+    // as letras do WebView (Configurações › Tamanho da fonte), que multiplica qualquer tamanho que o Placar escolher.
+    var i, p;
     for (i = 0; i < 2; i++) $('pts' + i).style.fontSize = '';
-    for (i = 0; i < 2; i++) {
-      p = $('pts' + i); if (p.classList.contains('small') || !p.textContent) continue;
-      var sd = $('side' + i), r = p.getBoundingClientRect(), cs = getComputedStyle(p), h = r.height;
-      try { fitCv = fitCv || document.createElement('canvas').getContext('2d'); fitCv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; var mt = fitCv.measureText(p.textContent); h = Math.max(h, (mt.actualBoundingBoxAscent || 0) + (mt.actualBoundingBoxDescent || 0)); } catch (e) {}
-      var avail = sd.querySelector('.foot').getBoundingClientRect().top - sd.querySelector('.who').getBoundingClientRect().bottom - 16;
-      if (avail > 20 && h > avail) k = Math.min(k, avail / h);
+    function ratio() {
+      var r = 1;
+      for (var t = 0; t < 2; t++) {
+        var q = $('pts' + t); if (q.classList.contains('small') || !q.textContent) continue;
+        var sd = $('side' + t), b = q.getBoundingClientRect(), cs = getComputedStyle(q), h = b.height;
+        try { fitCv = fitCv || document.createElement('canvas').getContext('2d'); fitCv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; var mt = fitCv.measureText(q.textContent); h = Math.max(h, (mt.actualBoundingBoxAscent || 0) + (mt.actualBoundingBoxDescent || 0)); } catch (e) {}
+        var avail = sd.querySelector('.foot').getBoundingClientRect().top - sd.querySelector('.who').getBoundingClientRect().bottom - 16;
+        if (avail > 20 && h > avail) r = Math.min(r, avail / h);
+      }
+      return r;
     }
-    if (k < 1) for (i = 0; i < 2; i++) { p = $('pts' + i); if (!p.classList.contains('small')) p.style.fontSize = (parseFloat(getComputedStyle(p).fontSize) * k).toFixed(1) + 'px'; }
+    for (var step = 0; step < 4; step++) {
+      var r = ratio(); if (r >= 0.995) break;
+      for (i = 0; i < 2; i++) { p = $('pts' + i); if (p.classList.contains('small')) continue; var cur = parseFloat(p.style.fontSize) || parseFloat(getComputedStyle(p).fontSize); p.style.fontSize = (cur * r * 0.98).toFixed(1) + 'px'; }
+    }
   }
   window.addEventListener('resize', function () { try { fitPts(); } catch (e) {} });
   try { document.fonts.ready.then(function () { try { fitPts(); } catch (e) {} }); } catch (e) {}
@@ -5680,7 +5690,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '8.02', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '8.04', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -6588,7 +6598,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '8.02', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '8.04', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
