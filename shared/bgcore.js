@@ -81,7 +81,7 @@
     var evT = r.events.map(function (e) { return e.type; });
     if (evT.indexOf('game') >= 0 || evT.indexOf('set') >= 0) meta.marks = (meta.marks || []).concat([{ k: 'g', t: now, n: r.game.state.pointsPlayed }]);
     if (evT.indexOf('set') >= 0) meta.marks = meta.marks.concat([{ k: 's', t: now, n: r.game.state.pointsPlayed }]);
-    // registro ponto a ponto: [vencedor, sacador, games0, games1, pontos0, pontos1, tb, breakPoint, set, segundos, fim (1 game, 2 set), ace]
+    // registro ponto a ponto: [vencedor, sacador, games0, games1, pontos0, pontos1, tb, breakPoint, set, segundos, fim (1 game, 2 set), ace, winner (8.13)]
     if (meta.plog && meta.plog.length === prev.pointsPlayed) {
       meta.plog.push([w, prev.server, prev.games[0], prev.games[1], prev.points[0], prev.points[1], tbk, bp, prev.sets.length,
         Math.round((now - meta.playStart) / 1000), ((evT.indexOf('game') >= 0 || evT.indexOf('set') >= 0) ? 1 : 0) | (evT.indexOf('set') >= 0 ? 2 : 0), ace ? 1 : 0]);
@@ -100,6 +100,16 @@
     var at = alertText(NG.state, meta, settings); if (at) parts.push(at);
     if (restKind) parts.push(restLine(meta, restKind));
     return { G: NG, prev: prev, events: r.events, restKind: restKind, ace: ace, parts: parts };
+  }
+  // 8.13 (relógio 1.10): Ace ou Winner dito no relógio marca o ÚLTIMO ponto, se foi do lado indicado (não marca ponto novo).
+  // Ace só vale se quem ganhou o ponto estava sacando. Devolve { ok, kind, w, parts } (parts: "Ace!" quando a fala de ace está ligada).
+  function markLast(G, side, kind, settings) {
+    var L = G && G.meta && G.meta.plog, x = L && L.length ? L[L.length - 1] : null, out = { ok: false, kind: kind, w: side, parts: [] };
+    if (!x || L.length !== G.state.pointsPlayed || x[0] !== side) return out;   // último ponto foi do outro lado ou já foi desfeito
+    if (kind === 'ace') { if (x[1] !== side) return out; x[11] = 1; if (!settings || settings.aceSay !== false) out.parts = [T("Ace!")]; }
+    else if (kind === 'winner') { while (x.length < 12) x.push(0); x[12] = 1; }
+    else return out;
+    out.ok = true; return out;
   }
   function applyUndo(G) {
     if (!G.past.length) return null;
@@ -165,6 +175,12 @@
   }
   function sessionGesture(id, code, now) {
     if (!S) return JSON.stringify({ ok: false });
+    if (code === 5 || code === 6) {   // 8.13: Ace (5) / Winner (6) do relógio: marca o último ponto
+      var mk = markLast(S.G, teamOf(id), code === 5 ? 'ace' : 'winner', S.settings);
+      if (!mk.ok) return JSON.stringify({ ok: false });
+      S.changed = true; S.n++;
+      return JSON.stringify({ ok: true, changed: true, over: S.G.state.winner !== null, info: info(S.G), parts: S.settings.voice === false ? [] : mk.parts.map(say) });
+    }
     var team = teamOf(id), g = GN[code]; if (team < 0 || !g) return JSON.stringify({ ok: false });
     var m = MODES[S.mode], act = m.point === g ? 'point' : m.undo === g ? 'undo' : m.ace === g ? 'ace' : null;
     if (!act) return JSON.stringify({ ok: false });
@@ -263,7 +279,7 @@
     LOCK_MS: LOCK_MS, MODES: MODES, GN: GN,
     spokenDur: spokenDur, restLine: restLine, speakNames: speakNames, alertInfo: alertInfo, alertText: alertText, serveLine: serveLine, setText: setText,
     applyPoint: applyPoint, applyUndo: applyUndo, info: info,
-    sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
+    markLast: markLast, sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
     liveDoc: liveDoc, liveRest: liveRest, sessionLive: sessionLive
   };
 });
