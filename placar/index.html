@@ -1,9 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><script>/* 7.72: aplica o visual do placar (tema da quadra, cores, claro/escuro) antes de desenhar, para não piscar o Clássico */try{var L=JSON.parse(localStorage.getItem('boxscore.placar.look')||'null');if(L){var R=document.documentElement;if(L.b)R.setAttribute('data-board',L.b);if(L.t)R.setAttribute('data-theme',L.t);if(L.s)R.style.cssText=L.s;}}catch(e){}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.h-tour{display:flex;align-items:center;gap:6px;font:700 13px/1.3 var(--ui,inherit);color:var(--muted,#888);margin-top:4px}.h-tour .ico{width:16px;height:16px;flex:none}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><script>/* 7.72: aplica o visual do placar (tema da quadra, cores, claro/escuro) antes de desenhar, para não piscar o Clássico */try{var L=JSON.parse(localStorage.getItem('boxscore.placar.look')||'null');if(L){var R=document.documentElement;if(L.b)R.setAttribute('data-board',L.b);if(L.t)R.setAttribute('data-theme',L.t);if(L.s)R.style.cssText=L.s;}}catch(e){}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:var(--sat);padding-bottom:var(--sab)}html{scroll-padding-top:var(--sat)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.h-tour{display:flex;align-items:center;gap:6px;font:700 13px/1.3 var(--ui,inherit);color:var(--muted,#888);margin-top:4px}.h-tour .ico{width:16px;height:16px;flex:none}
 .acebtn{position:absolute;top:10px;right:10px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:2px solid currentColor;background:var(--ball,#c8e02a);color:#20290a;font:800 16px/1 var(--ui,system-ui);box-shadow:0 4px 14px rgba(0,0,0,.25);animation:acein .18s ease-out}.acebtn .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .acemark{pointer-events:none;font-size:20px;padding:12px 20px}.acemark .ico{width:24px;height:24px}.acehold{overflow:hidden;font-size:16px}.acehold::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:0;background:#20290a;animation:acefill var(--d,650ms) linear forwards}@keyframes acefill{to{width:100%}}@keyframes acein{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 .ssec{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font:800 13px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.ssec .ico{width:18px;height:18px}.spane>.ssec:first-child{margin-top:4px}.srow{gap:12px;padding:6px 0;border-bottom:1px solid var(--line);min-height:56px}.srow input[type=checkbox]{order:3;margin-left:auto;width:24px;height:24px;flex:none}.sic{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:var(--bg);color:var(--ink)}.sic .ico{width:20px;height:20px}.field.srowf{display:flex;flex-direction:row;align-items:center;gap:12px;padding:6px 0;margin:0;border-bottom:1px solid var(--line)}.srowf .sgrow{flex:1;min-width:0;display:grid;gap:4px}.srowf .sgrow label{font:400 16px/1.25 var(--ui);letter-spacing:0;text-transform:none;color:var(--ink)}.srowf select{width:100%}#sTest .ico{width:18px;height:18px;vertical-align:-3px}
 #profBackRede{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;align-self:flex-start}#profBackRede .ico{width:18px;height:18px}
 
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+/* 8.01: app Android em que a janela já fica entre a barra de status e a de navegação, mas o WebView ainda informa as margens: não somar de novo (faixa vazia embaixo da barra) */
+html.noinset { --sat: 0px; --sab: 0px; }
 /* 7.15: temas de quadra no placar (Saibro, Grama, Quadra rápida, Noite) */
 .court { display: none; }
 html[data-board] .side { background: var(--court-tex, none) repeat, var(--court-bg); color: var(--on-p); box-shadow: inset 0 0 140px rgba(0,0,0,.28); }
@@ -263,7 +266,7 @@ button { font: inherit; color: inherit; }
 /* janelas */
 .sheet {
   position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: var(--overlay);
-  padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  padding: max(10px, var(--sat)) max(16px, env(safe-area-inset-right, 0px)) max(10px, var(--sab)) max(16px, env(safe-area-inset-left, 0px));
 }
 .card {
   --px: 20px; --pb: 20px;
@@ -439,7 +442,7 @@ textarea.ctbox { width: 100%; min-height: 120px; border: 1px solid var(--line); 
 textarea.copybox { width: 100%; min-height: 84px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: 13px/1.4 ui-monospace, Menlo, monospace; padding: 8px; }
 .empty { padding: 22px 6px; text-align: center; color: var(--muted); line-height: 1.5; }
 
-.invbar { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; gap: 10px; align-items: center; justify-content: center; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--ink); color: var(--panel); font: 700 15px var(--ui); }
+.invbar { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; gap: 10px; align-items: center; justify-content: center; padding: calc(8px + var(--sat)) 12px 8px; background: var(--ink); color: var(--panel); font: 700 15px var(--ui); }
 .moreG { display: grid; gap: 8px; margin-top: 12px; } .moreGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .moreGrid .btn { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 64px; padding: 0 16px; border-radius: 14px; position: relative; }
 .moreGrid .btn[hidden] { display: none; } .moreGrid .btn .ico { width: 26px; height: 26px; flex: none; } .moreGrid .btn .lab { display: block; font: 700 16px/1.1 var(--ui); letter-spacing: 0; }
@@ -451,7 +454,7 @@ textarea.copybox { width: 100%; min-height: 84px; border: 1px solid var(--line);
 .invbar .x { background: transparent; color: var(--panel); border: 0; font-size: 22px; min-height: 38px; }
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 30; max-width: min(560px, calc(100% - 32px));
-  bottom: calc(72px + env(safe-area-inset-bottom, 0px)); padding: 12px 16px; border-radius: 12px;
+  bottom: calc(72px + var(--sab)); padding: 12px 16px; border-radius: 12px;
   background: var(--ink); color: var(--panel); font: 600 14px/1.4 var(--ui); text-align: center;
 }
 
@@ -459,7 +462,7 @@ textarea.copybox { width: 100%; min-height: 84px; border: 1px solid var(--line);
 .warm {
   position: fixed; inset: 0; z-index: 25; background: var(--panel); color: var(--ink); overflow: auto;
   display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 12px; justify-items: center;
-  padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  padding: max(12px, var(--sat)) max(14px, env(safe-area-inset-right, 0px)) max(14px, var(--sab)) max(14px, env(safe-area-inset-left, 0px));
 }
 .warm > * { width: 100%; max-width: 900px; min-width: 0; }
 .w-hero.end-hero { margin: 0; padding: 14px 16px 16px; border-radius: 18px; min-height: clamp(150px, 28vh, 250px);
@@ -550,7 +553,7 @@ textarea.copybox { width: 100%; min-height: 84px; border: 1px solid var(--line);
   .actions { margin-top: 12px; }
 }
 /* barra inferior (Beta 5.16): ícone + nome, divide a largura em partes iguais e nunca ultrapassa a tela */
-.bar { gap: 4px; align-items: stretch; padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
+.bar { gap: 4px; align-items: stretch; padding-top: 4px; padding-bottom: max(4px, var(--sab)); }
 .bar .btn { flex: 1 1 0; min-width: 0; min-height: 56px; flex-direction: column; gap: 3px; padding: 4px 2px; }
 .bar .btn .ico { width: 22px; height: 22px; }
 .bar .btn .lab { display: block; max-width: 100%; text-align: center; overflow-wrap: normal; font: 700 clamp(9px, 2.6vw, 12px)/1.05 var(--ui); letter-spacing: 0; }
@@ -811,7 +814,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
 /* 7.28: padrão visual, etapa 2 — "Mais" como folha de baixo no celular; Histórico compacto, igual aos Jogados da Comunidade */
 @media (max-width: 600px) {
   #shMore { align-items: flex-end; padding: 0; }
-  #shMore > .card { width: 100%; border-radius: 24px 24px 0 0; border-bottom: 0; padding-bottom: calc(var(--pb) + env(safe-area-inset-bottom, 0px)); }
+  #shMore > .card { width: 100%; border-radius: 24px 24px 0 0; border-bottom: 0; padding-bottom: calc(var(--pb) + var(--sab)); }
 }
 #shHist .h-vs { align-items: center; gap: 6px; }
 #shHist .h-p, #shHist .hist .h-p { flex-direction: row; text-align: left; gap: 6px; align-items: center; min-width: 0; }
@@ -1177,7 +1180,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">BoxScore Beta 8.00 · Placar 4.74.0</p>
+      <p class="note" id="verNote">BoxScore Beta 8.02 · Placar 4.74.2</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -1934,7 +1937,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['BoxScore 8.00 · ' + ua].concat(rows.map(function (r) {
+    return ['BoxScore 8.02 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -2313,6 +2316,13 @@ try { I18N.applyDom(); } catch (e) {}
   }
   // 8.00: garantia de que o número dos pontos nunca encosta no nome nem no saque (o CSS já limita; aqui mede o desenho real
   // do número no aparelho — fonte, barras do sistema, meio alto — e diminui os dois lados por igual se precisar).
+  function insetFix() {   // 8.01
+    try {
+      var C = window.Capacitor, and = C && C.getPlatform && C.getPlatform() === 'android';
+      document.documentElement.classList.toggle('noinset', !!and && (screen.height - window.innerHeight) > 30);
+    } catch (e) {}
+  }
+  insetFix(); window.addEventListener('resize', insetFix);
   var fitCv = null;
   function fitPts() {
     var i, p, k = 1;
@@ -2378,7 +2388,8 @@ try { I18N.applyDom(); } catch (e) {}
     else if (d.advantage !== null) text = Tf("Vantagem {0}", m.names[d.advantage]);
     else if (d.deciding) text = T("Ponto decisivo");
     else if (s.pointsPlayed === 0 && !s.sets.length) { text = T("Toque na metade de quem ganhou o ponto"); cls += ' hint'; }
-    st.className = cls; st.textContent = text; st.hidden = !text;
+    st.className = cls; st.textContent = text || '\u00a0'; st.hidden = false;   // 8.01: a linha fica sempre reservada (invisível sem texto): marcar ponto não muda a altura das metades
+    st.style.visibility = text ? '' : 'hidden';
     $('bUndo').disabled = !G.past.length;
     $('bClose').hidden = !(s.pointsPlayed > 0 && s.winner === null);
     tick(); limTick();
@@ -5669,7 +5680,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '8.00', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '8.02', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -6577,7 +6588,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '8.00', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '8.02', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
