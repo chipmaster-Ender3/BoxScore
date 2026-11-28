@@ -8,7 +8,7 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* BoxScore — Painel "Uso do app" (painel 1.1.0, Beta 7.88). Só para a equipe: lê a coleção telemetry e (7.88) as mensagens do Fale conosco. */
+/* BoxScore — Painel "Uso do app" (painel 1.2.0, Beta 8.09; erros do relógio). Só para a equipe: lê a coleção telemetry e (7.88) as mensagens do Fale conosco. */
 :root { --bg: #f4f6f7; --card: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #6b6a66; --line: #e2e1dc; --grid: #ecebe6;
   --s1: #2a78d6; --s2: #eb6834; --chip: #0a1014; --chipInk: #fff; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0f0f0e; --card: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #9a998f; --line: #2e2e2b; --grid: #262624;
@@ -67,6 +67,7 @@ ol.steps { text-align: left; color: var(--ink2); }
 /* 7.88: mensagens do Fale conosco */
 .msgi { border-top: 1px solid var(--grid); padding: 12px 0; }
 .msgi:first-child { border-top: 0; }
+.tag { background: #F4B400; color: #222; border-radius: 6px; padding: 1px 6px; font-weight: 700; }   /* 8.09 */
 .msgi .h { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; font-size: 13px; color: var(--ink2); }
 .msgi .h b { color: var(--ink); font-size: 15px; }
 .msgi .t { white-space: pre-wrap; margin: 6px 0; overflow-wrap: anywhere; }
@@ -143,13 +144,17 @@ ol.steps { text-align: left; color: var(--ink2); }
       <p class="sub">As 30 mais recentes. Os anexos (PDF, JPG ou PNG) abrem numa aba nova. Apagar remove a mensagem e os anexos.</p>
       <div class="bar"><button id="msgLoad">Carregar mensagens</button></div><p class="err" id="msgErr"></p><div id="msgList"></div></div>
 
+    <div class="card" id="werr" style="margin-top:14px"><h2>Erros do relógio</h2>
+      <p class="sub">Travamentos do app do relógio (Wear OS), repassados pelo app do celular. Os 30 mais recentes. "Teste" = enviado pelo botão "Testar envio de erro" do relógio.</p>
+      <div class="bar"><button id="werrLoad">Carregar erros</button></div><p class="err" id="werrErr"></p><div id="werrList"></div></div>
+
     <p class="foot" id="foot"></p>
   </section>
 </main>
 <script>
 /* 7.45: ao abrir, confere se a versão publicada é outra; se for, apaga a cópia guardada e recarrega uma vez (o painel não passa pela atualização de módulos do Placar). */
 (function () {
-  var CUR = '1.1.0', base = location.pathname.replace(/[^\/]*$/, '');
+  var CUR = '1.2.0', base = location.pathname.replace(/[^\/]*$/, '');
   if (!window.fetch || !window.caches) return;
   fetch(base + 'index.html?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     var m = /painel (\d+\.\d+\.\d+)/.exec(t); if (!m || m[1] === CUR) return;
@@ -244,6 +249,34 @@ ol.steps { text-align: left; color: var(--ink2); }
       snap.docs.forEach(function (d) { host.appendChild(msgItem(d)); });
     }, function (e) { $('msgErr').textContent = 'Não foi possível carregar (' + ((e && e.code) || 'erro') + '). Confira se as regras da 7.88 foram publicadas.'; })
       .then(function () { b.disabled = false; b.textContent = 'Atualizar mensagens'; });
+  }
+  // 8.09: erros do app do relógio (wearerr), repassados pelo celular
+  $('werrLoad').addEventListener('click', loadWerr);
+  function loadWerr() {
+    var b = $('werrLoad'); b.disabled = true; b.textContent = 'Carregando…'; $('werrErr').textContent = '';
+    S.db.collection('wearerr').orderBy('at', 'desc').limit(30).get().then(function (snap) {
+      var host = $('werrList'); host.innerHTML = '';
+      if (!snap.docs.length) host.innerHTML = '<p class="unused">Nenhum erro do relógio.</p>';
+      snap.docs.forEach(function (d) { host.appendChild(werrItem(d)); });
+    }, function (e) { $('werrErr').textContent = 'Não foi possível carregar (' + ((e && e.code) || 'erro') + '). Confira se as regras da 8.09 foram publicadas.'; })
+      .then(function () { b.disabled = false; b.textContent = 'Atualizar erros'; });
+  }
+  function werrItem(d) {
+    var x = d.data() || {}, el = document.createElement('div'); el.className = 'msgi';
+    var when = x.t ? new Date(x.t).toLocaleString('pt-BR') : '';
+    el.innerHTML = '<div class="h"><b>' + esc(when) + '</b><span>' + esc(x.ver) + '</span><span>' + esc(x.dev) + (x.os ? ' · Android API ' + esc(x.os) : '') + '</span><span>parte: ' + esc(x.th) + '</span><span>celular ' + esc(x.build) + '</span>' + (x.test ? '<span class="tag">Teste</span>' : '') + '</div>'
+      + '<p style="margin:6px 0;word-break:break-word"><b>' + esc(x.e) + '</b></p>'
+      + '<details><summary>Onde aconteceu</summary><pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0">' + esc(x.st) + '</pre></details>';
+    var bar = document.createElement('div'); bar.className = 'bar';
+    var cp = document.createElement('button'); cp.textContent = 'Copiar';
+    cp.addEventListener('click', function () { try { navigator.clipboard.writeText([when, x.ver, x.dev, 'API ' + x.os, x.th, 'celular ' + x.build, x.e, x.st].join('\n')); cp.textContent = 'Copiado'; } catch (e) {} });
+    var del = document.createElement('button'), armed = false; del.textContent = 'Apagar';
+    del.addEventListener('click', function () {
+      if (!armed) { armed = true; del.textContent = 'Toque de novo para apagar'; setTimeout(function () { armed = false; del.textContent = 'Apagar'; }, 3000); return; }
+      del.disabled = true; d.ref.delete().then(function () { el.remove(); }, function (e) { del.disabled = false; $('werrErr').textContent = 'Não foi possível apagar (' + ((e && e.code) || 'erro') + ').'; });
+    });
+    bar.appendChild(cp); bar.appendChild(del); el.appendChild(bar);
+    return el;
   }
   function msgItem(d) {
     var x = d.data() || {}, at = x.at && x.at.toDate ? x.at.toDate() : (x.at ? new Date(x.at) : null), el = document.createElement('div'); el.className = 'msgi';
