@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var C = {};
-  var DICT = {"en": {"BoxScore · placar de tênis": "BoxScore · tennis scoreboard", "PARTIDA INACABADA": "UNFINISHED MATCH", "Partida inacabada": "Unfinished match", "SETS": "SETS", "VENCEDOR": "WINNER", "Duração {0}": "Duration {0}", "VITÓRIA DE {0}": "{0} WINS", "{0} SETS A {1}": "{0} SETS TO {1}"}, "es": {"BoxScore · placar de tênis": "BoxScore · marcador de tenis", "PARTIDA INACABADA": "PARTIDO SIN TERMINAR", "Partida inacabada": "Partido sin terminar", "VENCEDOR": "GANADOR", "Duração {0}": "Duración {0}", "VITÓRIA DE {0}": "VICTORIA DE {0}"}, "fr": {"BoxScore · placar de tênis": "BoxScore · tableau de score de tennis", "PARTIDA INACABADA": "MATCH INACHEVÉ", "Partida inacabada": "Match inachevé", "VENCEDOR": "VAINQUEUR", "Duração {0}": "Durée {0}", "VITÓRIA DE {0}": "VICTOIRE DE {0}", "{0} SETS A {1}": "{0} SETS À {1}"}, "de": {"BoxScore · placar de tênis": "BoxScore · Tennis-Spielstand", "PARTIDA INACABADA": "UNVOLLENDETES MATCH", "Partida inacabada": "Unvollendetes Match", "SETS": "SÄTZE", "VENCEDOR": "SIEGER", "Duração {0}": "Dauer {0}", "VITÓRIA DE {0}": "SIEG FÜR {0}", "{0} SETS A {1}": "{0}:{1} SÄTZE", "{0} h {1} min": "{0} Std. {1} Min.", "{0} min": "{0} Min."}, "pt-PT": {"BoxScore · placar de tênis": "BoxScore · marcador de ténis"}};
+  var DICT = {"en": {"i9Open · placar de tênis": "i9Open · tennis scoreboard", "PARTIDA INACABADA": "UNFINISHED MATCH", "Partida inacabada": "Unfinished match", "SETS": "SETS", "VENCEDOR": "WINNER", "Duração {0}": "Duration {0}", "VITÓRIA DE {0}": "{0} WINS", "{0} SETS A {1}": "{0} SETS TO {1}"}, "es": {"i9Open · placar de tênis": "i9Open · marcador de tenis", "PARTIDA INACABADA": "PARTIDO SIN TERMINAR", "Partida inacabada": "Partido sin terminar", "VENCEDOR": "GANADOR", "Duração {0}": "Duración {0}", "VITÓRIA DE {0}": "VICTORIA DE {0}"}, "fr": {"i9Open · placar de tênis": "i9Open · tableau de score de tennis", "PARTIDA INACABADA": "MATCH INACHEVÉ", "Partida inacabada": "Match inachevé", "VENCEDOR": "VAINQUEUR", "Duração {0}": "Durée {0}", "VITÓRIA DE {0}": "VICTOIRE DE {0}", "{0} SETS A {1}": "{0} SETS À {1}"}, "de": {"i9Open · placar de tênis": "i9Open · Tennis-Spielstand", "PARTIDA INACABADA": "UNVOLLENDETES MATCH", "Partida inacabada": "Unvollendetes Match", "SETS": "SÄTZE", "VENCEDOR": "SIEGER", "Duração {0}": "Dauer {0}", "VITÓRIA DE {0}": "SIEG FÜR {0}", "{0} SETS A {1}": "{0}:{1} SÄTZE", "{0} h {1} min": "{0} Std. {1} Min.", "{0} min": "{0} Min."}, "pt-PT": {"i9Open · placar de tênis": "i9Open · marcador de ténis"}};
   function T(s) { if (C.T) return C.T(s); var d = DICT[C.lang] || (C.lang && DICT[String(C.lang).slice(0, 2)]); return (d && d[s]) || s; }
   function Tf(s) { var a = arguments; if (C.Tf) return C.Tf.apply(null, a); return T(s).replace(/\{(\d)\}/g, function (m, i) { var v = a[+i + 1]; return v == null ? '' : String(v); }); }
   function durOf(e) {
@@ -191,7 +191,7 @@
     // local e duração
     var info = [e.place, e.surface ? (C.surf || {})[e.surface] : '', durOf(e) ? Tf("Duração {0}", fmtDurText(durOf(e))) : ''].filter(Boolean).join(' · ');
     if (info) { c.textAlign = 'left'; c.fillStyle = TH.sub; fitFont(c, info, 600, UF, sw - 120, 34, 22); c.fillText(info, sx + 60, py + 500); }
-    c.textAlign = 'center'; c.fillStyle = TH.brand; c.font = '700 24px ' + UF; c.fillText(T("BoxScore · placar de tênis"), W / 2, H - 14 - 0);
+    c.textAlign = 'center'; c.fillStyle = TH.brand; c.font = '700 24px ' + UF; c.fillText(T("i9Open · placar de tênis"), W / 2, H - 14 - 0);
   }
   function drawCard(e, theme) {
     var DF = '"Big Shoulders Display","Arial Narrow","Roboto Condensed",sans-serif', UF = '"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -254,7 +254,7 @@
       if (!e.finished) info.push(T("Partida inacabada"));
       c.fillStyle = '#C9D6DD'; c.textAlign = 'center';
       info.forEach(function (t, i) { fitFont(c, t, 600, UF, W - 140, 40, 24); c.fillText(t, W / 2, 1100 + i * 62); });
-      c.fillStyle = '#6F8591'; c.font = '700 26px ' + UF; c.fillText(T("BoxScore · placar de tênis"), W / 2, 1300);
+      c.fillStyle = '#6F8591'; c.font = '700 26px ' + UF; c.fillText(T("i9Open · placar de tênis"), W / 2, 1300);
       return cv;
     });
   }

@@ -145,14 +145,26 @@
     var o = typeof json === 'string' ? JSON.parse(json) : json;
     S = { G: o.G, settings: o.settings || {}, bands: o.bands || [], mode: MODES[o.mode] ? o.mode : 'fast', lock: 0, changed: false, n: 0, live: o.live || null,
       wid: String((o.wear && o.wear.id) || ''), wq: +((o.wear && o.wear.q) || 0),   // 7.94: placar do relógio (id e contador continuam da página)
-      duo: o.duo && o.duo.sid ? { sid: String(o.duo.sid), q: +o.duo.q || 1, last: '', hb: 0 } : null };   // 8.16: dois celulares (principal com a tela bloqueada)
+      duo: o.duo && o.duo.sid ? { sid: String(o.duo.sid), q: +o.duo.q || 1, last: '', hb: 0 } : null,   // 8.16: dois celulares (principal com a tela bloqueada)
+      sec: o.sec && o.sec.sid ? { sid: String(o.sec.sid), n: +o.sec.n || 0, by: String(o.sec.by || ''), d: String(o.sec.d || '').slice(0, 40), out: [], lastG: '' } : null };   // 8.18: secundário com a tela bloqueada
     return JSON.stringify({ ok: true, info: info(S.G) });
   }
   function teamOf(id) {
     if (id === 'side:0' || id === 'side:1') return +id.charAt(5);   // 7.93: relógio (Wear OS): o lado vem do próprio relógio
     for (var i = 0; i < S.bands.length; i++) if (S.bands[i].id === id) return S.bands[i].team; return -1;
   }
+  /* 8.18: secundário com a tela bloqueada — nada é aplicado aqui: cada toque vira um evento (o mesmo do duoSend da página)
+     que o nativo manda para sync/{sid}/ev; o placar mostrado (notificação, relógio) vem do documento do principal (sessionSecDoc). */
+  function secEv(k, s, now) {
+    var out = { ok: false, parts: [], changed: false, over: S.G.state.winner !== null };
+    if (s !== 0 && s !== 1) return out;
+    if (k === 'p' || k === 'a') { if (now < S.lock) return out; S.lock = now + LOCK_MS; }
+    S.sec.out.push({ k: k, s: s, n: ++S.sec.n });
+    out.ok = true; out.sent = true; out.info = info(S.G);
+    return out;
+  }
   function run(team, act, now) {
+    if (S.sec) return secEv(act === 'undo' ? 'u' : act === 'ace' ? 'a' : 'p', act === 'undo' ? 0 : team, now);
     var G = S.G, out = { ok: false, parts: [], over: G.state.winner !== null, changed: false };
     if (act === 'undo') {
       var u = applyUndo(G); if (!u) return out;
@@ -177,6 +189,7 @@
   function sessionGesture(id, code, now) {
     if (!S) return JSON.stringify({ ok: false });
     if (code === 5 || code === 6) {   // 8.13: Ace (5) / Winner (6) do relógio: marca o último ponto
+      if (S.sec) return JSON.stringify(secEv(code === 5 ? 'ka' : 'kw', teamOf(id), now || Date.now()));   // 8.18: quem marca é o principal
       var mk = markLast(S.G, teamOf(id), code === 5 ? 'ace' : 'winner', S.settings);
       if (!mk.ok) return JSON.stringify({ ok: false });
       S.changed = true; S.n++;
@@ -245,7 +258,25 @@
     if (S.G.state.winner !== null) { if (!S.live.endedAt) S.live.endedAt = now; } else S.live.endedAt = 0;
     return JSON.stringify({ id: S.live.id, body: liveRest(liveDoc(S.live, S.G, now, [])) });
   }
-  function sessionTake() { if (!S) return JSON.stringify({ ok: false }); var o = { ok: true, changed: S.changed, points: S.n, G: S.G, wq: S.wq, dq: S.duo ? S.duo.q : 0 }; return JSON.stringify(o); }
+  function sessionTake() { if (!S) return JSON.stringify({ ok: false }); var o = { ok: true, changed: S.changed, points: S.n, G: S.G, wq: S.wq, dq: S.duo ? S.duo.q : 0 };
+    if (S.sec) { o.secOut = S.sec.out.splice(0); o.sn = S.sec.n; o.changed = false; }   // 8.18: o que ainda não foi enviado volta para a página mandar
+    return JSON.stringify(o); }
+  // 8.18: eventos do secundário para mandar (o nativo grava cada um em sync/{sid}/ev, com at = hora do servidor)
+  function sessionSecOut() {
+    if (!S || !S.sec) return 'null';
+    return JSON.stringify({ sid: S.sec.sid, by: S.sec.by, d: S.sec.d, items: S.sec.out.splice(0) });
+  }
+  // 8.18: placar do principal (campo g de sync/{sid}) para a notificação e o relógio do secundário
+  function sessionSecDoc(g) {
+    if (!S || !S.sec || !g || g === S.sec.lastG) return JSON.stringify({ ok: false });
+    var o; try { o = JSON.parse(g); } catch (e) { return JSON.stringify({ ok: false }); }
+    if (!o || !o.state) return JSON.stringify({ ok: false });
+    S.sec.lastG = g;
+    var m = o.meta || {}, mt = { pids: [[], []], plog: [] }; Object.keys(m).forEach(function (k) { mt[k] = m[k]; });
+    if (!mt.names) mt.names = S.G.meta.names || ['', ''];
+    S.G = { state: o.state, past: [], meta: mt };
+    return JSON.stringify({ ok: true, changed: true, parts: [], over: S.G.state.winner !== null, info: info(S.G) });
+  }
   /* 8.16: placar em dois celulares com o principal de tela bloqueada. O nativo lê os eventos do outro celular (sync/{sid}/ev) e chama
      sessionDuoEv; e grava o placar em sync/{sid} pelo REST com o corpo de sessionDuo (o mesmo que a página grava: duoGame). */
   var DUO_META = ['id', 'names', 'players', 'startedAt', 'playStart', 'limitStart', 'limit', 'surface', 'place', 'marks', 'rest', 'restRun', 'warm', 'plog', 'endedAt'];
@@ -314,7 +345,7 @@
     LOCK_MS: LOCK_MS, MODES: MODES, GN: GN,
     spokenDur: spokenDur, restLine: restLine, speakNames: speakNames, alertInfo: alertInfo, alertText: alertText, serveLine: serveLine, setText: setText,
     applyPoint: applyPoint, applyUndo: applyUndo, info: info,
-    markLast: markLast, duoGame: duoGame, sessionDuoEv: sessionDuoEv, sessionDuo: sessionDuo, sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
+    markLast: markLast, duoGame: duoGame, sessionDuoEv: sessionDuoEv, sessionDuo: sessionDuo, sessionSecOut: sessionSecOut, sessionSecDoc: sessionSecDoc, sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
     liveDoc: liveDoc, liveRest: liveRest, sessionLive: sessionLive
   };
 });

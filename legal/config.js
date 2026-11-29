@@ -3,7 +3,7 @@
  * Preencha os campos marcados com [ ] antes de publicar nas lojas.
  */
 window.BX_LEGAL = {
-  app: 'BoxScore',                              // nome do app (provisório)
+  app: 'i9Open',                                // nome do app (8.20: era BoxScore)
   controller: '[NOME COMPLETO OU RAZÃO SOCIAL]', // quem responde pelos dados (pessoa física ou empresa)
   docId: '[CPF OU CNPJ]',                       // opcional para pessoa física; obrigatório para empresa
   city: '[CIDADE/UF]',                          // cidade/estado do responsável (foro)

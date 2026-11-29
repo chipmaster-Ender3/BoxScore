@@ -56,7 +56,7 @@
     var dt = fmtDate(lang);
     if (art && dt) [].forEach.call(art.querySelectorAll('[data-k="updated"]'), function (el) { el.textContent = dt; });
     var h = art && art.querySelector('h1');
-    if (h) document.title = h.textContent.trim() + ' · ' + (L.app || 'BoxScore');
+    if (h) document.title = h.textContent.trim() + ' · ' + (L.app || 'i9Open');
     var u = UI[lang] || UI['pt-BR'];
     var bt = document.getElementById('backTxt'); if (bt) bt.textContent = u.back;
     var pv = document.getElementById('prevails'); if (pv) { pv.textContent = u.prev; pv.hidden = !u.prev; }
