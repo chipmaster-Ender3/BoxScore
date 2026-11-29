@@ -65,7 +65,7 @@ html[data-board="night"] .side .pts { text-shadow: 0 0 30px rgba(140,180,255,.35
 <meta name="theme-color" content="#0A1014">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="BoxScore">
+<meta name="apple-mobile-web-app-title" content="i9Open">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -1187,7 +1187,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">BoxScore Beta 8.15 · Placar 4.77.0</p>
+      <p class="note" id="verNote">BoxScore Beta 8.17 · Placar 4.78.1</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -1971,7 +1971,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['BoxScore 8.15 · ' + ua].concat(rows.map(function (r) {
+    return ['BoxScore 8.17 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -1999,7 +1999,7 @@ try { I18N.applyDom(); } catch (e) {}
   // 7.49: com a tela bloqueada a página congela e quem grava o ao vivo é o nativo (Firestore REST com o login da pessoa).
   // Guardamos um token de acesso renovado (no máximo 20 min de idade) para entregar junto com a partida.
   function liveToken() {
-    var L = liveOf(); if (!L || !sy.user || !sy.user.getIdToken) return;
+    var L = liveOf(); if ((!L && SY.role !== 'main') || !sy.user || !sy.user.getIdToken) return;   // 8.16: dois celulares também precisa do login com a tela bloqueada
     if (LV.tokAt && Date.now() - LV.tokAt < 20 * 60e3) return;
     LV.tokAt = Date.now();
     sy.user.getIdToken(true).then(function (t) { LV.tok = t; LV.tokAt = Date.now(); }, function () { LV.tokAt = 0; });
@@ -2268,13 +2268,18 @@ try { I18N.applyDom(); } catch (e) {}
   }
   function bgHandoff() {
     var bg = window.BXBg; if (!bg || bg.mode !== 'handoff' || bgHanded || langReload) return;
-    if (SY.role) return;   // 8.15: com dois celulares a página precisa continuar aberta (é ela que troca os pontos com o outro celular)
+    if (SY.role === 'sec') return;   // 8.15: o secundário continua na página (é ela que manda os pontos ao principal)
+    if (SY.role === 'main' && !(sy.user && LV.tok && isAndroidApp())) return;   // (no iPhone o nativo ainda não lê os pontos do outro celular)   // 8.16: o principal passa ao nativo só com o login em mãos (para ler os pontos do outro celular)
     if (!bgArmed || P.settings.bgRun === false || G.state.winner !== null || warmActive()) return;
     var st = P.settings;
     var session = { G: G, mode: (P.bands && P.bands.mode) || 'fast', bands: BAND.handList(), i18n: bgI18n(), at: Date.now(),
       settings: { voice: st.voice, nameOnPoint: st.nameOnPoint, stakes: st.stakes, aceSay: st.aceSay, serveCall: st.serveCall, alertBP: st.alertBP, alertGP: st.alertGP, rate: st.rate, volume: st.volume, voiceName: st.voiceName } };
     session.wear = { id: wearId(), q: wear.q };   // 7.94: o nativo continua a contagem q do /bx/score
     var lh = liveHand(); if (lh) { session.live = lh.live; session.liveAuth = lh.liveAuth; }   // 7.49: ao vivo continua com a tela bloqueada
+    if (SY.role === 'main' && SY.sid && sy.user && LV.tok) {   // 8.16: dois celulares com a tela bloqueada: o nativo lê os pontos do outro celular e grava o placar
+      session.duo = { sid: SY.sid, q: SY.q };
+      session.duoAuth = { token: LV.tok, tokenAt: LV.tokAt, refresh: sy.user.refreshToken || '', key: FB_CFG.apiKey, project: FB_CFG.projectId };
+    }
     bgHanded = true; persist();
     bg.handoff(session).then(function () { dlog('handoff', session.bands.length + ' pulseira(s)'); }, function (e) { bgHanded = false; dlog('handoff-erro', e && e.message); });
   }
@@ -2284,6 +2289,9 @@ try { I18N.applyDom(); } catch (e) {}
       dlog('take', res && res.changed ? (res.points || 0) + ' ponto(s)' : 'sem mudança');
       if (res && res.last) BAND.setLast(res.last);
       if (res && +res.wq > wear.q) { wear.q = +res.wq; wear.key = ''; }   // 7.94: o nativo já mandou placares ao relógio
+      if (res && +res.dq > SY.q) { SY.q = +res.dq; }   // 8.16: o nativo já gravou placares do dois celulares
+      if (res && res.duoSeen && res.duoSeen.forEach) { var dn = {}; res.duoSeen.forEach(function (id) { SY.seen[id] = 1; dn[id] = 1; }); SY.pend = SY.pend.filter(function (e) { return !dn[e.id]; }); }
+      SY.pushKey = '';
       if (res && res.changed && res.G && res.G.state) {
         var was = G.state.winner !== null;
         G = res.G; ui.lockUntil = Date.now() + LOCK_MS;
@@ -2351,6 +2359,7 @@ try { I18N.applyDom(); } catch (e) {}
   }
   // 8.00: garantia de que o número dos pontos nunca encosta no nome nem no saque (o CSS já limita; aqui mede o desenho real
   // do número no aparelho — fonte, barras do sistema, meio alto — e diminui os dois lados por igual se precisar).
+  function isAndroidApp() { try { var C = window.Capacitor; return !!(C && C.getPlatform && C.getPlatform() === 'android'); } catch (x) { return false; } }
   function insetFix() {   // 8.01
     try {
       var C = window.Capacitor, and = C && C.getPlatform && C.getPlatform() === 'android';
@@ -2403,7 +2412,7 @@ try { I18N.applyDom(); } catch (e) {}
       return Promise.all(list.map(function (x) {
         var j = {}; try { j = JSON.parse(x.json || '{}') || {}; } catch (e) {}
         var doc = { v: 1, ver: S(j.ver, 40), dev: S(j.dev, 80), os: Math.max(0, Math.min(99, parseInt(j.os, 10) || 0)), t: Math.max(1, Math.round(+j.t || +x.t || 1)),
-          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '8.15', plat: 'android', at: FV.serverTimestamp() };
+          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '8.17', plat: 'android', at: FV.serverTimestamp() };
         return db.collection('wearerr').add(doc).then(function () { done.push(x); }, function (e) { dlog('relogio-erro', 'não subiu: ' + ((e && e.code) || 'erro')); });
       })).then(function () { if (done.length) { dlog('relogio-erro', done.length + ' enviado(s) ao painel'); return w.errorsDone(ids(done)); } });
     }).catch(function () {}).then(function () { werrBusy = false; });
@@ -2425,11 +2434,7 @@ try { I18N.applyDom(); } catch (e) {}
   function syEl(tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
   function duoRole() { return SY.role; }
   function duoRef(sid) { return sy.db.collection('sync').doc(sid || SY.sid); }
-  function duoGame() {   // só o que o outro celular precisa para desenhar o placar (sem histórico de desfazer, sem ao vivo)
-    var m = G.meta || {}, keep = {};
-    ['id', 'names', 'players', 'startedAt', 'playStart', 'limitStart', 'limit', 'surface', 'place', 'marks', 'rest', 'restRun', 'warm', 'plog', 'endedAt'].forEach(function (k) { if (m[k] !== undefined) keep[k] = m[k]; });
-    return JSON.stringify({ state: G.state, meta: keep });
-  }
+  function duoGame() { return BXCore.duoGame(G); }   // 8.16: o mesmo formato que o nativo grava com a tela bloqueada
   function duoInv() {
     var me = myUid(), out = [];
     ((G.meta && G.meta.pids) || []).forEach(function (t) { (t || []).forEach(function (id) { var pl = id && P.players[id], u = pl && pl.linkedUserId; if (u && u !== me && out.indexOf(u) < 0) out.push(u); }); });
@@ -2464,6 +2469,7 @@ try { I18N.applyDom(); } catch (e) {}
   // aplica o que veio do secundário (na ordem); com janela aberta, espera fechar
   function duoDrain() {
     if (SY.role !== 'main') return;
+    if (bgHanded) { setTimeout(duoDrain, 800); return; }   // 8.16: a partida está no nativo (tela bloqueada): ele aplica; o resto espera a volta
     while (SY.pend.length) {
       var e = SY.pend[0], x = e.x || {};
       if (!$('shSync').hidden && document.querySelectorAll('.sheet:not([hidden])').length === 1) closeSheets();   // o outro celular já está marcando: fecha o QR
@@ -2481,7 +2487,7 @@ try { I18N.applyDom(); } catch (e) {}
   }
   // principal: manda o placar a cada mudança (e a cada 10 s, para mostrar que está vivo)
   function duoPush(hbOnly) {
-    if (SY.role !== 'main' || !SY.sid || !sy.db || !sy.user) return;
+    if (SY.role !== 'main' || !SY.sid || !sy.db || !sy.user || bgHanded) return;   // 8.16: com a partida no nativo é ele que grava
     var now = Date.now(), g = duoGame();
     if (g === SY.pushKey && !hbOnly) return;
     if (g !== SY.pushKey) { SY.pushKey = g; SY.q++; }
@@ -2533,8 +2539,16 @@ try { I18N.applyDom(); } catch (e) {}
     var prevPP = G && G.state ? G.state.pointsPlayed : -1;
     SY.lastG = x.g; G = { state: o.state, past: [], meta: Object.assign({ pids: [[], []], plog: [] }, o.meta || {}) };
     G.meta.names = (o.meta && o.meta.names) || x.names || ['', ''];
-    if (prevPP >= 0 && G.state.pointsPlayed > prevPP) { var w = G.meta.plog && G.meta.plog.length ? G.meta.plog[G.meta.plog.length - 1][0] : -1; if (w === 0 || w === 1) { var el = $('side' + w); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
+    var L = G.meta.plog || [], lx = L.length ? L[L.length - 1] : null, mk = lx ? (lx[11] ? 'a' : '') + (lx[12] ? 'w' : '') : '';
+    if (prevPP >= 0 && G.state.pointsPlayed > prevPP && lx && (lx[0] === 0 || lx[0] === 1)) { var el = $('side' + lx[0]); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
     render(); renderDuoTag();
+    // 8.16: selo "Ace!"/"Winner!" também no secundário (ponto com ace, ou a marca chegou depois do ponto)
+    var key = (G.meta.id || '') + ':' + L.length + ':' + mk;
+    if (lx && mk && key !== SY.lastMk && prevPP >= 0) {
+      var same = SY.lastMk && SY.lastMk.slice(0, SY.lastMk.lastIndexOf(':')) === key.slice(0, key.lastIndexOf(':')), was = same ? SY.lastMk.slice(SY.lastMk.lastIndexOf(':') + 1) : '';
+      if (lx[12] && was.indexOf('w') < 0 && (same || !lx[11])) flashWinner(lx[0]); else if (lx[11] && was.indexOf('a') < 0) flashAce(lx[0]);
+    }
+    SY.lastMk = key;
   }
   function duoSend(k, s) {   // secundário: ponto, ace, desfazer ou marca vai para o principal
     if (SY.role !== 'sec' || !SY.sid || !sy.db) return;
@@ -2653,7 +2667,7 @@ try { I18N.applyDom(); } catch (e) {}
     try { wearPhotos(); } catch (x) {}
     try { boardSync(); } catch (x) {}
     if (SY.role !== 'sec') { try { liveSync(); } catch (x) {} }
-    if (SY.role === 'main') { try { duoPush(false); } catch (x) {} }
+    if (SY.role === 'main') { try { duoPush(false); liveToken(); } catch (x) {} }
     try { renderDuoTag(); } catch (x) {}
     for (var i = 0; i < 2; i++) {
       $('nm' + i).textContent = m.names[i];
@@ -6078,7 +6092,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '8.15', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '8.17', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -6986,7 +7000,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '8.15', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '8.17', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });

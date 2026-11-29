@@ -144,7 +144,8 @@
   function sessionStart(json) {
     var o = typeof json === 'string' ? JSON.parse(json) : json;
     S = { G: o.G, settings: o.settings || {}, bands: o.bands || [], mode: MODES[o.mode] ? o.mode : 'fast', lock: 0, changed: false, n: 0, live: o.live || null,
-      wid: String((o.wear && o.wear.id) || ''), wq: +((o.wear && o.wear.q) || 0) };   // 7.94: placar do relógio (id e contador continuam da página)
+      wid: String((o.wear && o.wear.id) || ''), wq: +((o.wear && o.wear.q) || 0),   // 7.94: placar do relógio (id e contador continuam da página)
+      duo: o.duo && o.duo.sid ? { sid: String(o.duo.sid), q: +o.duo.q || 1, last: '', hb: 0 } : null };   // 8.16: dois celulares (principal com a tela bloqueada)
     return JSON.stringify({ ok: true, info: info(S.G) });
   }
   function teamOf(id) {
@@ -244,7 +245,41 @@
     if (S.G.state.winner !== null) { if (!S.live.endedAt) S.live.endedAt = now; } else S.live.endedAt = 0;
     return JSON.stringify({ id: S.live.id, body: liveRest(liveDoc(S.live, S.G, now, [])) });
   }
-  function sessionTake() { if (!S) return JSON.stringify({ ok: false }); var o = { ok: true, changed: S.changed, points: S.n, G: S.G, wq: S.wq }; return JSON.stringify(o); }
+  function sessionTake() { if (!S) return JSON.stringify({ ok: false }); var o = { ok: true, changed: S.changed, points: S.n, G: S.G, wq: S.wq, dq: S.duo ? S.duo.q : 0 }; return JSON.stringify(o); }
+  /* 8.16: placar em dois celulares com o principal de tela bloqueada. O nativo lê os eventos do outro celular (sync/{sid}/ev) e chama
+     sessionDuoEv; e grava o placar em sync/{sid} pelo REST com o corpo de sessionDuo (o mesmo que a página grava: duoGame). */
+  var DUO_META = ['id', 'names', 'players', 'startedAt', 'playStart', 'limitStart', 'limit', 'surface', 'place', 'marks', 'rest', 'restRun', 'warm', 'plog', 'endedAt'];
+  function duoGame(G) {
+    var m = (G && G.meta) || {}, keep = {};
+    DUO_META.forEach(function (k) { if (m[k] !== undefined) keep[k] = m[k]; });
+    return JSON.stringify({ state: G.state, meta: keep });
+  }
+  function sessionDuoEv(k, s, now) {
+    if (!S) return JSON.stringify({ ok: false });
+    now = now || Date.now(); s = s === 1 ? 1 : 0;
+    if (k === 'p' || k === 'a') { S.lock = 0; return JSON.stringify(run(s, k === 'a' ? 'ace' : 'point', now)); }
+    if (k === 'u') return JSON.stringify(run(0, 'undo', now));
+    if (k === 'ka' || k === 'kw') {
+      var mk = markLast(S.G, s, k === 'ka' ? 'ace' : 'winner', S.settings);
+      if (!mk.ok) return JSON.stringify({ ok: false });
+      S.changed = true; S.n++;
+      return JSON.stringify({ ok: true, changed: true, over: S.G.state.winner !== null, info: info(S.G), parts: S.settings.voice === false ? [] : mk.parts.map(say) });
+    }
+    return JSON.stringify({ ok: false });
+  }
+  // devolve { sid, send, body } — send: mudou o placar ou passou 10 s (o outro celular vê que este está vivo)
+  function sessionDuo(now) {
+    if (!S || !S.duo) return 'null';
+    now = now || Date.now();
+    var g = duoGame(S.G), ch = g !== S.duo.last;
+    if (ch) { S.duo.last = g; S.duo.q++; }
+    var send = ch || now - S.duo.hb >= 10000; if (send) S.duo.hb = now;
+    var nm = S.G.meta.names || [];
+    var body = { fields: { g: { stringValue: g }, q: { integerValue: String(S.duo.q) }, hb: { integerValue: String(now) }, at: { integerValue: String(now) },
+      expAt: { integerValue: String(now + 6 * 3600e3) }, on: { booleanValue: true },
+      names: { arrayValue: { values: [{ stringValue: String(nm[0] || '').slice(0, 80) }, { stringValue: String(nm[1] || '').slice(0, 80) }] } } } };
+    return JSON.stringify({ sid: S.duo.sid, send: send, body: JSON.stringify(body) });
+  }
   /* 7.94: placar para o relógio (protocolo v2, /bx/score — docs/relogio-protocolo.md). Mesmos números do ao vivo (liveDoc).
      s = games de cada set (super tie-break: os pontos do desempate) e, se a partida não acabou, o set atual por último. */
   // 8.00 (relógio 0.7): idioma escolhido no app, para o relógio mostrar os textos nele
@@ -279,7 +314,7 @@
     LOCK_MS: LOCK_MS, MODES: MODES, GN: GN,
     spokenDur: spokenDur, restLine: restLine, speakNames: speakNames, alertInfo: alertInfo, alertText: alertText, serveLine: serveLine, setText: setText,
     applyPoint: applyPoint, applyUndo: applyUndo, info: info,
-    markLast: markLast, sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
+    markLast: markLast, duoGame: duoGame, sessionDuoEv: sessionDuoEv, sessionDuo: sessionDuo, sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
     liveDoc: liveDoc, liveRest: liveRest, sessionLive: sessionLive
   };
 });
