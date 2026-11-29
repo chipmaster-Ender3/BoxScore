@@ -321,9 +321,13 @@
     var s = G.state, m = G.meta || {}, d = E().display(s), over = s.winner !== null, n = function (x) { return +x | 0; }, nm = m.names || [];
     var sets = (s.sets || []).map(function (r) { var g = r.games || [0, 0]; return r.kind === 'super' && r.tb ? [n(r.tb[0]), n(r.tb[1])] : [n(g[0]), n(g[1])]; });
     if (!over) sets.push([n(s.games[0]), n(s.games[1])]);
+    // relógio 1.12.1: de quem é o break/set/match point (kp) e o último ponto [quantos já jogados, lado, "ace"|"win"|""] (e)
+    var ls = liveStake(s), pl = m.plog || [], lp = pl.length ? pl[pl.length - 1] : null;
+    var e = lp && (lp[0] === 0 || lp[0] === 1) ? [pl.length, lp[0], lp[11] ? 'ace' : lp[12] ? 'win' : ''] : undefined;
     return JSON.stringify({ v: 2, id: String(id || '').slice(0, 40), q: q | 0, on: 1, end: over ? 1 : 0,
       n: [String(nm[0] || '').slice(0, 40), String(nm[1] || '').slice(0, 40)], s: sets.slice(-5),
-      p: over ? ['', ''] : [String(d.points[0]), String(d.points[1])], sv: over ? -1 : (d.server === 0 || d.server === 1 ? d.server : -1), k: liveStake(s).t, l: wearLang() });
+      p: over ? ['', ''] : [String(d.points[0]), String(d.points[1])], sv: over ? -1 : (d.server === 0 || d.server === 1 ? d.server : -1), k: ls.t, kp: ls.t ? ls.p : -1, l: wearLang(),
+      e: e });
   }
   function sessionWear() { if (!S) return JSON.stringify({ v: 2, on: 0 }); S.wq++; return wearScore(S.G, S.wid, S.wq); }
 
