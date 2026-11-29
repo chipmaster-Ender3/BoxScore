@@ -12,5 +12,7 @@ window.BX_LEGAL = {
   updatedISO: '2026-11-27',                     // data da versão (AAAA-MM-DD); cada idioma mostra no seu formato
   version: '1.1',                               // 7.88: mudou → o app pede o aceite de novo
   minAgeNetwork: 18,                            // idade mínima para a Comunidade (recursos sociais)
+  appleLogin: false,                            // 8.31: botão "Entrar com a Apple" no app do iPhone. Ligar (true) só depois da conta paga
+                                                //       da Apple e do provedor Apple ativado no Firebase (ver LEIA-ME do app)
   deleteDays: 30                                // 7.88: prazo para desistir da exclusão (depois, o servidor apaga tudo)
 };
