@@ -830,11 +830,11 @@ main .pc .mnt{display:inline;border:0;background:transparent;padding:0;margin:0;
     return loadFB().then(function () {
       firebase.initializeApp(FB_CFG);
       S.auth = firebase.auth(); S.db = firebase.firestore();
-      try { if (window.BXTel) { BXTel.init({ module: 'rede', build: '8.33', lang: LG, getDb: function () { return S.db; }, getUid: function () { return S.user ? S.user.uid : null; } }); tel('r_open'); } } catch (x) {}
+      try { if (window.BXTel) { BXTel.init({ module: 'rede', build: '8.35', lang: LG, getDb: function () { return S.db; }, getUid: function () { return S.user ? S.user.uid : null; } }); tel('r_open'); } } catch (x) {}
       try { S.db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
       try { S.auth.getRedirectResult().catch(function () {}); } catch (e) {}
       S.auth.onAuthStateChanged(function (u) { if (!u || (RT.uid && RT.uid !== u.uid)) rtStop(); S.user = u || null; paintGate(); if (u) { loadFriends(); loadFollows(); loadBlocks().then(reload); ensureProfile(); acctCheck(u); } });
-    }).catch(function () { $('gate').hidden = false; $('app').hidden = true; $('gateT').textContent = T('err'); $('login').hidden = true; });
+    }).catch(function () { $('gate').hidden = false; $('app').hidden = true; $('gateT').textContent = T('err'); gateBusy(true); });
   }
   // quem usa só a Comunidade também precisa de perfil público e código de 6 letras (antes só o Placar criava)
   function genCode() { var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = ''; for (var i = 0; i < 6; i++) c += A.charAt(Math.floor(Math.random() * A.length)); return c; }
@@ -928,7 +928,8 @@ main .pc .mnt{display:inline;border:0;background:transparent;padding:0;margin:0;
         h('button', { cls: 'btn', type: 'button', text: T('tr_out'), on: { click: function () { close(); ACK = ''; try { S.auth.signOut(); } catch (e) {} } } })];
     });
   }
-  function paintGate() { $('gate').hidden = !!S.user; $('app').hidden = !S.user; $('login').hidden = false; if (!S.user) $('gateT').textContent = T('login_t'); }
+  function gateBusy(b) { $('gateTerms').style.display = b ? 'none' : 'flex'; $('login').hidden = !!b; }
+  function paintGate() { $('gate').hidden = !!S.user; $('app').hidden = !S.user; gateBusy(false); if (!S.user) $('gateT').textContent = T('login_t'); }
 
   // ---------- dados ----------
   function fv() { return firebase.firestore.FieldValue; }
@@ -4606,7 +4607,7 @@ main .pc .mnt{display:inline;border:0;background:transparent;padding:0;margin:0;
   termsLine($('gateTermsT'));
   $('gateChk').addEventListener('change', function () { $('login').disabled = !this.checked; });
 
-  $('gateT').textContent = T('loading'); $('gate').hidden = false;
+  $('gateT').textContent = T('loading'); $('gate').hidden = false; gateBusy(true);   // 8.35: enquanto carrega, só "Carregando…" (sem o aceite e o botão apagados por trás)
   document.addEventListener('visibilitychange', function () { if (document.hidden) { rtStop(); return; } if (S.user && !CH.root) reload(); else if (S.user) rtStart(); });
   // Beta 5.12.1: teclado do celular — telas sobrepostas acompanham a área visível (visualViewport) para a caixa de texto não ficar escondida
   (function () {
