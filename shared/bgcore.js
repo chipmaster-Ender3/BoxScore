@@ -327,7 +327,7 @@
     return JSON.stringify({ v: 2, id: String(id || '').slice(0, 40), q: q | 0, on: 1, end: over ? 1 : 0,
       n: [String(nm[0] || '').slice(0, 40), String(nm[1] || '').slice(0, 40)], s: sets.slice(-5),
       p: over ? ['', ''] : [String(d.points[0]), String(d.points[1])], sv: over ? -1 : (d.server === 0 || d.server === 1 ? d.server : -1), k: ls.t, kp: ls.t ? ls.p : -1, l: wearLang(),
-      e: e });
+      e: e, t0: +(m.playStart || m.startedAt) || undefined, t1: over ? (+m.endedAt || undefined) : undefined });   // 8.45 (relógio 1.14.2): tempo de jogo
   }
   function sessionWear() { if (!S) return JSON.stringify({ v: 2, on: 0 }); S.wq++; return wearScore(S.G, S.wid, S.wq); }
 
