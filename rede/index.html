@@ -244,6 +244,14 @@ main .crow .cn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .capw .emp2{border:1px solid var(--line);border-radius:14px}
 main .pc .mnt{display:inline;border:0;background:transparent;padding:0;margin:0;color:var(--acc);font:inherit;font-weight:800;cursor:pointer}
 </style>
+<style id="v837">
+/* 8.37 (opção A1, igual ao Placar): botão principal verde-limão (a bola do i9Open), afunda ao toque */
+:root{--ball:#C8E02A;--act-ink:#20290A;--act-line:#9FB51C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--act-line:#C8E02A}}
+:root[data-theme="dark"]{--act-line:#C8E02A}
+:is(body,main,.invs,.chat,.um,.shs,.sh) .btn.pri{background:var(--ball);color:var(--act-ink);border-color:var(--act-line)}
+.btn{transition:transform .08s,filter .08s}.btn:active:not(:disabled){transform:scale(.96);filter:brightness(.9)}
+</style>
 </head><body>
 <main>
 <header id="hdr" class="hero"><button class="btn" id="navBack" type="button" hidden>←</button><div class="htx"><small id="kick">i9Open</small><h1 id="ttl"></h1></div><small id="ver"></small><button class="btn" id="torB" type="button" hidden></button><button class="btn" id="chatB" type="button" hidden></button><button class="btn" id="setB" type="button" hidden></button><button class="btn" id="back" type="button"></button></header>
@@ -830,7 +838,7 @@ main .pc .mnt{display:inline;border:0;background:transparent;padding:0;margin:0;
     return loadFB().then(function () {
       firebase.initializeApp(FB_CFG);
       S.auth = firebase.auth(); S.db = firebase.firestore();
-      try { if (window.BXTel) { BXTel.init({ module: 'rede', build: '8.35', lang: LG, getDb: function () { return S.db; }, getUid: function () { return S.user ? S.user.uid : null; } }); tel('r_open'); } } catch (x) {}
+      try { if (window.BXTel) { BXTel.init({ module: 'rede', build: '8.37', lang: LG, getDb: function () { return S.db; }, getUid: function () { return S.user ? S.user.uid : null; } }); tel('r_open'); } } catch (x) {}
       try { S.db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
       try { S.auth.getRedirectResult().catch(function () {}); } catch (e) {}
       S.auth.onAuthStateChanged(function (u) { if (!u || (RT.uid && RT.uid !== u.uid)) rtStop(); S.user = u || null; paintGate(); if (u) { loadFriends(); loadFollows(); loadBlocks().then(reload); ensureProfile(); acctCheck(u); } });
