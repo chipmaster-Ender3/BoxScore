@@ -10,7 +10,7 @@ window.BX_LEGAL = {
   email: '',                                    // e-mail oficial; vazio = só o formulário do app (mensagens ficam no Firestore, coleção "contact")
   updated: '30 de novembro de 2026',            // data por extenso (usada se updatedISO estiver vazio)
   updatedISO: '2026-11-30',                     // data da versão (AAAA-MM-DD); cada idioma mostra no seu formato
-  version: '1.2',                               // 7.88: mudou → o app pede o aceite de novo (8.39: 1.2, localização opcional)
+  version: '1.3',                               // 7.88: mudou → o app pede o aceite de novo (8.39: 1.2, localização opcional; 8.42: 1.3, exercício do relógio no Health Connect)
   minAgeNetwork: 18,                            // idade mínima para a Comunidade (recursos sociais)
   iosPush: false,                               // 8.33: notificações no iPhone. Ligar (true) com a conta paga da Apple, a chave APNs no
                                                 //       Firebase e a permissão Push Notifications no Xcode (ver LEIA-ME do app)
