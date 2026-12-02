@@ -266,59 +266,16 @@
     if (!S || !S.sec) return 'null';
     return JSON.stringify({ sid: S.sec.sid, by: S.sec.by, d: S.sec.d, items: S.sec.out.splice(0) });
   }
-  // 8.47: frases de narração para o relógio do celular secundário ao receber novo placar do principal
-  function secAnnounce(prevG, newG, settings) {
-    if (!prevG || !prevG.state || !newG || !newG.state) return [];
-    var pm = prevG.meta || {}, nm = newG.meta || {};
-    if (pm.id && nm.id && pm.id !== nm.id) return [];
-    var ps = prevG.state, ns = newG.state, st = settings || {};
-    var prevPP = ps.pointsPlayed | 0, newPP = ns.pointsPlayed | 0;
-    var nL = nm.plog || [], pL = pm.plog || [];
-    if (newPP === prevPP + 1) {
-      var lx = nL.length ? nL[nL.length - 1] : null;
-      if (lx && (lx[0] === 0 || lx[0] === 1)) {
-        var w = lx[0], ace = !!lx[11] && ps.server === w;
-        var r = E().pointWon(ps, w);
-        var parts = E().announce(ns, r.events, speakNames(nm), { nameOnPoint: st.nameOnPoint, stakes: st.stakes });
-        if (ace && st.aceSay !== false) parts.unshift(T("Ace!"));
-        var sc = st.serveCall || 'game';
-        if (ns.winner === null && (sc === 'point' || (sc === 'game' && (ps.server !== ns.server || ps.serverPlayer !== ns.serverPlayer)))) parts.push(serveLine(ns, nm));
-        var at = alertText(ns, nm, st); if (at) parts.push(at);
-        var evT = r.events.map(function (e) { return e.type; });
-        var rs = nm.rest, restKind = null;
-        if (rs && rs.on && ns.winner === null) {
-          if (evT.indexOf('set') >= 0) restKind = 'set';
-          else if (evT.indexOf('changeEnds') >= 0 && !ps.tb && (ps.games[0] + ps.games[1]) > 0) restKind = 'change';
-        }
-        if (restKind) parts.push(restLine(nm, restKind));
-        return parts;
-      }
-      return [E().scoreText(ns, speakNames(nm))];
-    }
-    if (newPP > prevPP + 1) {
-      if (ns.winner !== null) return E().announce(ns, [{ type: 'match', winner: ns.winner }], speakNames(nm), { nameOnPoint: st.nameOnPoint, stakes: st.stakes });
-      return [E().scoreText(ns, speakNames(nm))];
-    }
-    if (newPP < prevPP) {
-      return [T("Ponto desfeito."), E().scoreText(ns, speakNames(nm))];
-    }
-    var nLx = nL.length ? nL[nL.length - 1] : null, pLx = pL.length ? pL[pL.length - 1] : null;
-    if (nLx && nLx[11] && !(pLx && pLx[11]) && st.aceSay !== false) return [T("Ace!")];
-    return [];
-  }
   // 8.18: placar do principal (campo g de sync/{sid}) para a notificação e o relógio do secundário
-  // 8.47: quando o relógio do secundário fala (secWatchVoice), devolve as frases calculadas por secAnnounce
   function sessionSecDoc(g) {
     if (!S || !S.sec || !g || g === S.sec.lastG) return JSON.stringify({ ok: false });
     var o; try { o = JSON.parse(g); } catch (e) { return JSON.stringify({ ok: false }); }
     if (!o || !o.state) return JSON.stringify({ ok: false });
-    var prevG = S.G;
     S.sec.lastG = g;
     var m = o.meta || {}, mt = { pids: [[], []], plog: [] }; Object.keys(m).forEach(function (k) { mt[k] = m[k]; });
     if (!mt.names) mt.names = S.G.meta.names || ['', ''];
     S.G = { state: o.state, past: [], meta: mt };
-    var parts = S.settings.secWatchVoice ? secAnnounce(prevG, S.G, S.settings).map(say) : [];
-    return JSON.stringify({ ok: true, changed: true, parts: parts, over: S.G.state.winner !== null, info: info(S.G) });
+    return JSON.stringify({ ok: true, changed: true, parts: [], over: S.G.state.winner !== null, info: info(S.G) });
   }
   /* 8.16: placar em dois celulares com o principal de tela bloqueada. O nativo lê os eventos do outro celular (sync/{sid}/ev) e chama
      sessionDuoEv; e grava o placar em sync/{sid} pelo REST com o corpo de sessionDuo (o mesmo que a página grava: duoGame). */
@@ -392,7 +349,7 @@
     LOCK_MS: LOCK_MS, MODES: MODES, GN: GN,
     spokenDur: spokenDur, restLine: restLine, speakNames: speakNames, alertInfo: alertInfo, alertText: alertText, serveLine: serveLine, setText: setText,
     applyPoint: applyPoint, applyUndo: applyUndo, info: info,
-    markLast: markLast, secAnnounce: secAnnounce, duoGame: duoGame, sessionDuoEv: sessionDuoEv, sessionDuo: sessionDuo, sessionSecOut: sessionSecOut, sessionSecDoc: sessionSecDoc, sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
+    markLast: markLast, duoGame: duoGame, sessionDuoEv: sessionDuoEv, sessionDuo: sessionDuo, sessionSecOut: sessionSecOut, sessionSecDoc: sessionSecDoc, sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
     liveDoc: liveDoc, liveRest: liveRest, sessionLive: sessionLive
   };
 });
