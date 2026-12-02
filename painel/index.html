@@ -474,7 +474,7 @@ ol.steps { text-align: left; color: var(--ink2); }
       return [d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6), a + b, a, b].concat(keys.map(function (k) { return Math.round(P.c[k] || 0); })).join(';');
     }));
     var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'i9open-uso-' + A.days[0] + '-' + A.days[A.days.length - 1] + '.csv';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'boxscore-uso-' + A.days[0] + '-' + A.days[A.days.length - 1] + '.csv';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 })();
