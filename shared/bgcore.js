@@ -202,6 +202,10 @@
   }
   function sessionAction(a, now) {
     if (!S) return JSON.stringify({ ok: false });
+    if (a === 'score') {   // 8.49: "Falar o placar" do Apple Watch (/bx/sayreq) com a tela bloqueada
+      var st = S.G.state, ps = [E().fullText(st, speakNames(S.G.meta))]; if (st.winner === null && serveLine) ps.push(serveLine(st, S.G.meta));
+      return JSON.stringify({ ok: true, changed: false, parts: ps.map(say) });
+    }
     return JSON.stringify(a === 'undo' ? run(0, 'undo', now || Date.now()) : (a === 'p0' || a === 'p1') ? run(a === 'p0' ? 0 : 1, 'point', now || Date.now()) : { ok: false });
   }
   /* ---------- 7.49: placar ao vivo (documento live/{id}) ----------
@@ -267,6 +271,22 @@
     return JSON.stringify({ sid: S.sec.sid, by: S.sec.by, d: S.sec.d, items: S.sec.out.splice(0) });
   }
   // 8.18: placar do principal (campo g de sync/{sid}) para a notificação e o relógio do secundário
+  /* 8.50: no celular secundário só o principal fala; o relógio do secundário (Apple Watch) também precisa das frases.
+     Compara o placar anterior com o novo que veio do principal: um ponto a mais → as frases desse ponto (refaz o ponto numa cópia);
+     ponto a menos → "Ponto desfeito." e o placar. Já com a pronúncia. Vazio com a voz desligada. */
+  function secParts(prevG, G, settings, now) {
+    try {
+      settings = settings || {}; if (settings.voice === false || !prevG || !prevG.state || !G || !G.state) return [];
+      var a = prevG.state.pointsPlayed, b = G.state.pointsPlayed, L = (G.meta && G.meta.plog) || [], lx = L[L.length - 1];
+      if (b === a + 1 && lx && (lx[0] === 0 || lx[0] === 1)) {
+        var cp = JSON.parse(JSON.stringify({ state: prevG.state, past: [], meta: prevG.meta || {} }));
+        if (!cp.meta.names) cp.meta.names = (G.meta && G.meta.names) || ['', ''];
+        return (applyPoint(cp, lx[0], !!lx[11], now || Date.now(), settings).parts || []).map(say);
+      }
+      if (b < a) return [T("Ponto desfeito."), E().scoreText(G.state, speakNames(G.meta))].map(say);
+    } catch (e) {}
+    return [];
+  }
   function sessionSecDoc(g) {
     if (!S || !S.sec || !g || g === S.sec.lastG) return JSON.stringify({ ok: false });
     var o; try { o = JSON.parse(g); } catch (e) { return JSON.stringify({ ok: false }); }
@@ -274,8 +294,8 @@
     S.sec.lastG = g;
     var m = o.meta || {}, mt = { pids: [[], []], plog: [] }; Object.keys(m).forEach(function (k) { mt[k] = m[k]; });
     if (!mt.names) mt.names = S.G.meta.names || ['', ''];
-    S.G = { state: o.state, past: [], meta: mt };
-    return JSON.stringify({ ok: true, changed: true, parts: [], over: S.G.state.winner !== null, info: info(S.G) });
+    var prevG = S.G; S.G = { state: o.state, past: [], meta: mt };
+    return JSON.stringify({ ok: true, changed: true, parts: [], wparts: secParts(prevG, S.G, S.settings), over: S.G.state.winner !== null, info: info(S.G) });   // 8.50: wparts = só para o relógio
   }
   /* 8.16: placar em dois celulares com o principal de tela bloqueada. O nativo lê os eventos do outro celular (sync/{sid}/ev) e chama
      sessionDuoEv; e grava o placar em sync/{sid} pelo REST com o corpo de sessionDuo (o mesmo que a página grava: duoGame). */
@@ -349,7 +369,7 @@
     LOCK_MS: LOCK_MS, MODES: MODES, GN: GN,
     spokenDur: spokenDur, restLine: restLine, speakNames: speakNames, alertInfo: alertInfo, alertText: alertText, serveLine: serveLine, setText: setText,
     applyPoint: applyPoint, applyUndo: applyUndo, info: info,
-    markLast: markLast, duoGame: duoGame, sessionDuoEv: sessionDuoEv, sessionDuo: sessionDuo, sessionSecOut: sessionSecOut, sessionSecDoc: sessionSecDoc, sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
+    markLast: markLast, duoGame: duoGame, sessionDuoEv: sessionDuoEv, sessionDuo: sessionDuo, sessionSecOut: sessionSecOut, sessionSecDoc: sessionSecDoc, secParts: secParts, sessionStart: sessionStart, sessionGesture: sessionGesture, sessionAction: sessionAction, sessionTake: sessionTake,
     liveDoc: liveDoc, liveRest: liveRest, sessionLive: sessionLive
   };
 });
