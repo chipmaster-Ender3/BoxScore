@@ -347,7 +347,17 @@
     return JSON.stringify({ v: 2, id: String(id || '').slice(0, 40), q: q | 0, on: 1, end: over ? 1 : 0,
       n: [String(nm[0] || '').slice(0, 40), String(nm[1] || '').slice(0, 40)], s: sets.slice(-5),
       p: over ? ['', ''] : [String(d.points[0]), String(d.points[1])], sv: over ? -1 : (d.server === 0 || d.server === 1 ? d.server : -1), k: ls.t, kp: ls.t ? ls.p : -1, l: wearLang(),
-      e: e, t0: +(m.playStart || m.startedAt) || undefined, t1: over ? (+m.endedAt || undefined) : undefined });   // 8.45 (relógio 1.14.2): tempo de jogo
+      e: e, t0: +(m.playStart || m.startedAt) || undefined, t1: over ? (+m.endedAt || undefined) : undefined,   // 8.45 (relógio 1.14.2): tempo de jogo
+      ss: !over && (d.server === 0 || d.server === 1) && (d.serveSide === 'right' || d.serveSide === 'left') ? (d.serveSide === 'right' ? 0 : 1) : undefined,   // 8.56: lado do saque (Apple Watch 0.5, Wear OS 1.17)
+      w: wearWarm(m.warm) });
+  }
+  // 8.56 (Apple Watch 0.5, Wear OS 1.17): aquecimento para o relógio, só enquanto existe; quando acaba, o campo some
+  // (o relógio mostra "Fim do aquecimento"). O relógio conta sozinho com pe (fim da fase atual) e d.
+  function wearWarm(w) {
+    if (!w || w.done || !w.plan || !w.plan.length) return undefined;
+    var i = Math.max(0, Math.min(w.plan.length - 1, w.idx | 0)), o = { s: w.paused ? 0 : 1, k: w.plan.map(function (p) { return String(p.k); }), d: w.plan.map(function (p) { return p.sec | 0; }), i: i };
+    if (!w.paused && w.phaseStart) o.pe = Math.round(+w.phaseStart + (w.plan[i].sec | 0) * 1000);
+    return o;
   }
   function sessionWear() { if (!S) return JSON.stringify({ v: 2, on: 0 }); S.wq++; return wearScore(S.G, S.wid, S.wq); }
 
@@ -365,7 +375,7 @@
   }
 
   return {
-    say: say, SAY: SAY, wearScore: wearScore, sessionWear: sessionWear,
+    say: say, SAY: SAY, wearScore: wearScore, wearWarm: wearWarm, sessionWear: sessionWear,
     LOCK_MS: LOCK_MS, MODES: MODES, GN: GN,
     spokenDur: spokenDur, restLine: restLine, speakNames: speakNames, alertInfo: alertInfo, alertText: alertText, serveLine: serveLine, setText: setText,
     applyPoint: applyPoint, applyUndo: applyUndo, info: info,
