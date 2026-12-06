@@ -144,6 +144,23 @@
     [40, 70, 100].forEach(function (r, i) { c.globalAlpha = 1 - i * .25; c.beginPath(); c.arc(130, -70, r, -1.2, -0.2); c.stroke(); });
     c.restore();
   }
+  function watchDev(c, x, y, s) {      // 8.60: relógio de pulso visto de frente (alça, caixa, tela com o placar) + ondas de sinal
+    c.save(); c.translate(x, y); c.scale(s, s); c.rotate(-0.12);
+    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 18; c.shadowOffsetY = 10;
+    c.fillStyle = '#20252C'; rr(c, -46, -150, 92, 300, 22); c.fill();                                       // alça
+    c.shadowColor = 'transparent'; c.fillStyle = 'rgba(255,255,255,.08)'; for (var k = -130; k <= 130; k += 20) { if (Math.abs(k) > 62) c.fillRect(-30, k, 60, 4); }
+    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 20; c.shadowOffsetY = 10;
+    c.fillStyle = '#383F49'; rr(c, -84, -84, 168, 168, 44); c.fill(); c.shadowColor = 'transparent';        // caixa
+    c.strokeStyle = '#C8E02A'; c.lineWidth = 5; rr(c, -84, -84, 168, 168, 44); c.stroke();                  // aro lima
+    c.fillStyle = '#0A0F15'; rr(c, -68, -68, 136, 136, 32); c.fill();                                       // tela
+    c.fillStyle = '#E8EEF5'; c.font = '700 14px sans-serif'; c.textAlign = 'center'; c.fillText('i9Open', 0, -44);
+    c.fillStyle = '#C8E02A'; c.font = '800 44px sans-serif'; c.fillText('30', -26, 18); c.fillStyle = '#E8EEF5'; c.fillText('15', 30, 18);
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '700 13px sans-serif'; c.fillText('6-4  3-2', 0, 46);
+    c.restore();
+    c.save(); c.translate(x, y); c.strokeStyle = '#7FD3FF'; c.lineWidth = 8; c.lineCap = 'round';
+    [30, 56, 82].forEach(function (r, i) { c.globalAlpha = 1 - i * .25; c.beginPath(); c.arc(-95 * s, -70 * s, r * s * 1.25, 3.5, 4.5); c.stroke(); });
+    c.restore();
+  }
   function trophy(c, x, y, s) {
     c.save(); c.translate(x, y); c.scale(s, s); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 18; c.shadowOffsetY = 8;
     var g = c.createLinearGradient(-60, 0, 60, 0); g.addColorStop(0, '#C9971C'); g.addColorStop(.5, '#F7DA6B'); g.addColorStop(1, '#B9861A'); c.fillStyle = g;
@@ -217,6 +234,7 @@
     prof: function (c, r) { surface(c, 'grass', r); lines(c, [[0, 60, W, 60], [520, 60, 520, H]]); rk(c, 880, 190, .5, 0.5, 'b'); avatar(c, 720, 150, 92); ball(c, 800, 230, 24); },
     set: function (c, r) { surface(c, 'hard', r); lines(c, [[120, 40, W, 40], [120, 40, 120, H], [120, 170, W, 170]]); rk(c, 760, 230, 1.0, 0.9, 'c'); ball(c, 610, 210, 26); },
     more: function (c, r) { surface(c, 'clay', r); lines(c, [[0, 250, W, 250], [480, 0, 480, 250]]); basket(c, 760, 150, .9, r); ball(c, 590, 255, 22); ball(c, 900, 262, 22); },
+    watch: function (c, r) { surface(c, 'night', r); lines(c, [[120, 50, W, 50], [120, 50, 120, H]], 8, 'rgba(220,232,255,.75)'); watchDev(c, 765, 172, .62); ball(c, 905, 252, 20, true); },
     band: function (c, r) { surface(c, 'night', r); lines(c, [[120, 50, W, 50], [120, 50, 120, H]], 8, 'rgba(220,232,255,.75)'); band(c, 720, 165, .85, '#E2572B'); ball(c, 870, 240, 24, true); },
     contact: function (c, r) { surface(c, 'hard', r); lines(c, [[120, 40, W, 40], [520, 40, 520, H]]); bubble(c, 560, 46, 230, 96, '#F7F5EF', false, '#2D63AD'); bubble(c, 700, 160, 200, 80, '#FFE45C', true, '#7A5A00'); ball(c, 900, 90, 26); },
     share: function (c, r) { surface(c, 'grass', r); lines(c, [[0, 240, W, 240]]); rk(c, 690, 170, .55, -0.55, 'a'); rk(c, 840, 170, .55, 0.55, 'b'); ball(c, 765, 60, 24); ball(c, 900, 50, 18); ball(c, 640, 46, 16); },

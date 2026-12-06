@@ -349,7 +349,8 @@
       p: over ? ['', ''] : [String(d.points[0]), String(d.points[1])], sv: over ? -1 : (d.server === 0 || d.server === 1 ? d.server : -1), k: ls.t, kp: ls.t ? ls.p : -1, l: wearLang(),
       e: e, t0: +(m.playStart || m.startedAt) || undefined, t1: over ? (+m.endedAt || undefined) : undefined,   // 8.45 (relógio 1.14.2): tempo de jogo
       ss: !over && (d.server === 0 || d.server === 1) && (d.serveSide === 'right' || d.serveSide === 'left') ? (d.serveSide === 'right' ? 0 : 1) : undefined,   // 8.56: lado do saque (Apple Watch 0.5, Wear OS 1.17)
-      w: wearWarm(m.warm) });
+      w: wearWarm(m.warm),
+      lv: m.live && m.live.on ? 1 : undefined });   // 8.60 (Wear OS 1.18, Apple Watch 0.5.4): partida transmitida no Ao vivo → selo AO VIVO no relógio
   }
   // 8.56 (Apple Watch 0.5, Wear OS 1.17): aquecimento para o relógio, só enquanto existe; quando acaba, o campo some
   // (o relógio mostra "Fim do aquecimento"). O relógio conta sozinho com pe (fim da fase atual) e d.
