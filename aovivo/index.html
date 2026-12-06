@@ -17,7 +17,7 @@
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--ui); -webkit-text-size-adjust: 100%; }
 .wrap { max-width: 1100px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) clamp(12px, 3vw, 32px) 32px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: clamp(12px, 2.5vw, 24px); }
-.brand { font: 800 clamp(18px, 2.4vw, 26px)/1 var(--dsp); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.brand { font: 800 clamp(18px, 2.4vw, 26px)/1 var(--dsp); letter-spacing: .03em; text-transform: none; color: var(--ink); text-decoration: none; }
 .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font: 800 clamp(13px, 1.6vw, 16px)/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--live); }
 .pill i { width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: pulse 1.4s ease-in-out infinite; }
 .pill.end { background: var(--muted); } .pill.end i { display: none; }
@@ -381,7 +381,7 @@ body.tv .who { flex-wrap: nowrap; } body.tv .nm { flex: 0 1 auto; } body.tv .ace
   // 7.52: contagem anônima de quem abriu o link (uma vez por transmissão por dia neste aparelho; sem conta, sem nomes nem placar)
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'aovivo', build: '8.62', lang: LG, getDb: function () { return db; }, getUid: function () { return null; } });
+      BXTel.init({ module: 'aovivo', build: '8.64', lang: LG, getDb: function () { return db; }, getUid: function () { return null; } });
       var sk = 'boxscore.live.seen', seen = {}; try { seen = JSON.parse(localStorage.getItem(sk) || '{}') || {}; } catch (e) {}
       var dd = new Date().toISOString().slice(0, 10);
       if (seen[id] !== dd) { seen[id] = dd; Object.keys(seen).forEach(function (k) { if (seen[k] !== dd) delete seen[k]; }); try { localStorage.setItem(sk, JSON.stringify(seen)); } catch (e) {} BXTel.count('v_live_open'); }

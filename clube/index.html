@@ -7,10 +7,10 @@
 :root[data-theme="dark"]{--bg:#0A1014;--panel:#121B21;--ink:#EDF2F5;--muted:#8C9DA7;--line:#25333B;--acc:#c6f24a;--bad:#ff7a6b;--warn:#F2C86A;--overlay:rgba(0,0,0,.65);--hatch:rgba(255,255,255,.05);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui)}[hidden]{display:none!important}
 main{max-width:1080px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
-header{display:flex;align-items:center;gap:10px}header h1{flex:1;margin:0;font:900 30px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}header small{font:700 11px var(--ui);color:var(--muted);letter-spacing:.08em}
+header{display:flex;align-items:center;gap:10px}header h1{flex:1;margin:0;font:900 30px/1 var(--display);letter-spacing:.01em;text-transform:none}header small{font:700 11px var(--ui);color:var(--muted);letter-spacing:.08em}
 header.hero{position:relative;align-items:flex-end;min-height:clamp(92px,15vh,120px);padding:12px 14px;border-radius:16px;color:#fff;background:linear-gradient(90deg,rgba(5,9,13,.86) 0%,rgba(5,9,13,.6) 42%,rgba(5,9,13,.12) 78%,rgba(5,9,13,0) 100%),var(--hero,linear-gradient(120deg,#2F7351,#2D63AD)) 100% 50%/cover no-repeat}
 header.hero .htx{flex:1;min-width:0;display:grid;gap:2px}header.hero h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.55);font-size:clamp(24px,7vw,34px)}
-header.hero #kick{font:800 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.78);display:block}header.hero #ver{color:rgba(255,255,255,.65);align-self:flex-start}
+header.hero #kick{font:800 12px/1 var(--ui);letter-spacing:.08em;text-transform:none;color:rgba(255,255,255,.78);display:block}header.hero #ver{color:rgba(255,255,255,.65);align-self:flex-start}
 header.hero .btn{color:#fff;background:rgba(0,0,0,.38);border-color:transparent;align-self:flex-start}header.hero .btn.on{background:#fff;color:#111}
 @media (max-width:560px){header.hero{flex-wrap:wrap;align-content:space-between;row-gap:10px}header.hero .htx{order:9;flex-basis:100%}header.hero #ver{display:none}}
 .btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 14px var(--ui);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}.btn.bad{color:var(--bad);border-color:var(--bad)}.btn[disabled]{opacity:.5}.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
@@ -83,7 +83,7 @@ input,select,textarea{min-width:0;min-height:46px;border-radius:10px;border:1px 
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.1.1', BUILD = '8.62';
+  var VERSION = '0.1.1', BUILD = '8.64';
   var FB_CFG = { apiKey: 'AIzaSyD_L90YxJAVRuTfPqwNbETJlbV9BYdnuYI', authDomain: 'boxsocore.firebaseapp.com', projectId: 'boxsocore', storageBucket: 'boxsocore.firebasestorage.app', messagingSenderId: '639383913161', appId: '1:639383913161:web:a9bb75fcf99f4b03378318' };
   var FB_VER = '10.12.2', FB_LIBS = ['app', 'auth', 'firestore'];
   var COLS = ['courts', 'coaches', 'students', 'classes', 'bookings'];

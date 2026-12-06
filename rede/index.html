@@ -7,7 +7,7 @@
 :root[data-theme="dark"]{--bg:#0A1014;--panel:#121B21;--ink:#EDF2F5;--muted:#8C9DA7;--line:#25333B;--acc:#c6f24a;--bad:#ff7a6b;--overlay:rgba(0,0,0,.65);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui)}[hidden]{display:none!important}
 main{max-width:640px;margin:0 auto;padding:14px 14px 40px;display:grid;gap:12px}
-main header{display:flex;align-items:center;gap:10px}main header h1{flex:1;margin:0;font:900 30px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}main header small{font:700 11px var(--ui);color:var(--muted);letter-spacing:.08em}
+main header{display:flex;align-items:center;gap:10px}main header h1{flex:1;margin:0;font:900 30px/1 var(--display);letter-spacing:.01em;text-transform:none}main header small{font:700 11px var(--ui);color:var(--muted);letter-spacing:.08em}
 main .btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 14px var(--ui);cursor:pointer}main .btn.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}main .btn.bad{color:var(--bad);border-color:var(--bad)}main .btn[disabled]{opacity:.5}
 main .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px max(6px,calc((100vw - 640px)/2)) calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.06)}
 main .tabs button{min-height:56px;border-radius:14px;border:0;background:transparent;color:var(--muted);font:700 12px var(--ui);padding:4px 2px;overflow:visible;display:grid;place-items:center;align-content:center;gap:3px;cursor:pointer;position:relative}main .tabs button .tic{display:grid;place-items:center;width:52px;height:30px;border-radius:15px;transition:background .15s}main .tabs button span.tl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -98,12 +98,12 @@ main .ph{display:block;width:auto;height:auto;max-width:100%;max-height:min(78vh
 header.hero{position:relative;align-items:flex-end;min-height:clamp(92px,15vh,120px);padding:12px 14px;border-radius:16px;color:#fff;background:linear-gradient(90deg,rgba(5,9,13,.86) 0%,rgba(5,9,13,.6) 42%,rgba(5,9,13,.12) 78%,rgba(5,9,13,0) 100%),var(--hero,linear-gradient(120deg,#2F7351,#2D63AD)) 100% 50%/cover no-repeat}
 header.hero .htx{flex:1;min-width:0;display:grid;gap:2px}
 header.hero h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.55);flex:none;font-size:clamp(24px,7vw,34px)}
-header.hero #kick{font:800 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.78);display:block}
+header.hero #kick{font:800 12px/1 var(--ui);letter-spacing:.08em;text-transform:none;color:rgba(255,255,255,.78);display:block}
 header.hero #ver{color:rgba(255,255,255,.65);align-self:flex-start}
 header.hero .btn{color:#fff;background:rgba(0,0,0,.38);border-color:transparent;align-self:flex-start}
 header.hero #setB[aria-pressed="true"],header.hero .btn.on{background:#fff;color:#111}
 .chat .ct.hero{min-height:clamp(88px,14vh,112px);align-items:flex-end;color:#fff;border-bottom:0;background:linear-gradient(90deg,rgba(5,9,13,.86) 0%,rgba(5,9,13,.6) 42%,rgba(5,9,13,.12) 78%,rgba(5,9,13,0) 100%),var(--hero,linear-gradient(120deg,#2F7351,#2D63AD)) 100% 50%/cover no-repeat}
-.chat .ct.hero b{font:900 26px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.55);color:#fff}
+.chat .ct.hero b{font:900 26px/1 var(--display);text-transform:none;letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.55);color:#fff}
 .chat .ct.hero .btn{color:#fff;background:rgba(0,0,0,.38);border-color:transparent;align-self:flex-start}
 
 /* 7.20: etiqueta do organizador na lista de confirmados */
@@ -847,7 +847,7 @@ main .dot,main .crow .ub{background:var(--ball);color:var(--act-ink)}
     return loadFB().then(function () {
       firebase.initializeApp(FB_CFG);
       S.auth = firebase.auth(); S.db = firebase.firestore();
-      try { if (window.BXTel) { BXTel.init({ module: 'rede', build: '8.62', lang: LG, getDb: function () { return S.db; }, getUid: function () { return S.user ? S.user.uid : null; } }); tel('r_open'); } } catch (x) {}
+      try { if (window.BXTel) { BXTel.init({ module: 'rede', build: '8.64', lang: LG, getDb: function () { return S.db; }, getUid: function () { return S.user ? S.user.uid : null; } }); tel('r_open'); } } catch (x) {}
       try { S.db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
       try { S.auth.getRedirectResult().catch(function () {}); } catch (e) {}
       S.auth.onAuthStateChanged(function (u) { if (!u || (RT.uid && RT.uid !== u.uid)) rtStop(); S.user = u || null; paintGate(); if (u) { loadFriends(); loadFollows(); loadBlocks().then(reload); ensureProfile(); acctCheck(u); } });

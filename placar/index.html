@@ -211,7 +211,7 @@ button { font: inherit; color: inherit; }
 .prof-top { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
 .prof-top .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .prof-top .btn { min-height: 44px; font-size: 14px; }
-.sec { margin: 20px 0 10px; font: 900 22px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+.sec { margin: 20px 0 10px; font: 900 22px/1 var(--display); letter-spacing: .01em; text-transform: none; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .tile { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 12px; display: grid; gap: 4px; align-content: start; }
 .tile small { font: 700 11px/1.25 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -285,7 +285,7 @@ button { font: inherit; color: inherit; }
   max-height: 100%; overflow: auto; padding: 16px var(--px) var(--pb);
 }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.card h2 { margin: 0; font: 900 30px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; text-wrap: balance; }
+.card h2 { margin: 0; font: 900 30px/1 var(--display); letter-spacing: .01em; text-transform: none; text-wrap: balance; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; }
 .field { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .bandSt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -797,7 +797,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
 .login { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: var(--bg); overflow: auto; }
 .login[hidden] { display: none; }
 .login-card { width: min(440px, 100%); display: grid; gap: 12px; text-align: center; }
-.login-logo { font: 900 clamp(34px, 8vmin, 54px)/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.login-logo { font: 900 clamp(34px, 8vmin, 54px)/1 var(--display); text-transform: none; letter-spacing: .02em; }
 .login-card p { margin: 0; font: 500 16px/1.45 var(--ui); color: var(--muted); }
 .login-card .btn { min-height: 52px; }
 .login-card .err { color: var(--ink); background: var(--warn); border-radius: 10px; padding: 10px 12px; font: 600 14px/1.4 var(--ui); text-align: left; }
@@ -1299,7 +1299,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">i9Open Beta 8.62 · Placar 4.97.0</p>
+      <p class="note" id="verNote">i9Open Beta 8.64 · Placar 4.99.0</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -2092,7 +2092,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['i9Open 8.62 · ' + ua].concat(rows.map(function (r) {
+    return ['i9Open 8.64 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -2571,7 +2571,7 @@ try { I18N.applyDom(); } catch (e) {}
       return Promise.all(list.map(function (x) {
         var j = {}; try { j = JSON.parse(x.json || '{}') || {}; } catch (e) {}
         var doc = { v: 1, ver: S(j.ver, 40), dev: S(j.dev, 80), os: Math.max(0, Math.min(99, parseInt(j.os, 10) || 0)), t: Math.max(1, Math.round(+j.t || +x.t || 1)),
-          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '8.62', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
+          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '8.64', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
         return db.collection('wearerr').add(doc).then(function () { done.push(x); }, function (e) { dlog('relogio-erro', 'não subiu: ' + ((e && e.code) || 'erro')); });
       })).then(function () { if (done.length) { dlog('relogio-erro', done.length + ' enviado(s) ao painel'); return w.errorsDone(ids(done)); } });
     }).catch(function () {}).then(function () { werrBusy = false; });
@@ -6731,7 +6731,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '8.62', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '8.64', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -7678,7 +7678,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '8.62', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '8.64', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });

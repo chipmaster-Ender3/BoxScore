@@ -161,7 +161,7 @@
       var x0 = right ? x - w : x; c.fillStyle = TH.chipBg; rrect(c, x0, y, w, 56, 28); c.fill();
       c.fillStyle = TH.chipInk; c.textAlign = 'center'; spaced(c, 3); c.fillText(txt, x0 + w / 2, y + 38); spaced(c, 0);
     }
-    chip('BOXSCORE', sx + 28, sy + 28, false); if (dt) chip(dt.toUpperCase(), sx + sw - 28, sy + 28, true);
+    chip('i9Open', sx + 28, sy + 28, false); if (dt) chip(dt.toUpperCase(), sx + sw - 28, sy + 28, true);
     // ---- painel do resultado
     var py = 770, ph = 540; c.fillStyle = TH.panel; rrect(c, sx, py, sw, ph, R); c.fill();
     if (theme === 'floral') { c.strokeStyle = '#F2C7D3'; c.lineWidth = 4; rrect(c, sx + 14, py + 14, sw - 28, ph - 28, R - 10); c.stroke(); }
@@ -210,7 +210,7 @@
       c.fillStyle = '#0B1217'; c.fillRect(0, 0, W, H);
       c.textBaseline = 'alphabetic';
       // cabeçalho
-      c.fillStyle = '#9FB2BD'; c.font = '800 34px ' + UF; c.textAlign = 'left'; c.fillText('BOXSCORE', 56, 84);
+      c.fillStyle = '#9FB2BD'; c.font = '800 34px ' + UF; c.textAlign = 'left'; c.fillText('i9Open', 56, 84);
       c.textAlign = 'right'; c.font = '600 30px ' + UF;
       var dt = ''; try { dt = new Date(e.playStart || e.startedAt).toLocaleDateString(C.locale, { day: '2-digit', month: 'long', year: 'numeric' }); } catch (x) {}
       c.fillText(dt, W - 56, 84);
