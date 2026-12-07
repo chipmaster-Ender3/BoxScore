@@ -323,6 +323,8 @@ label.wcRow { display: flex; }
 .seg.wrap { flex-wrap: wrap; } .seg.wrap button { flex: 1 1 40%; }
 .batChip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 700 13px/1.2 var(--ui); }
 .batChip .ico { width: 20px; height: 20px; }
+.dvTop .batChip { margin-left: auto; flex: none; white-space: nowrap; align-self: flex-start; }   /* 8.68: bateria sempre no mesmo lugar */
+.batChip.unk { color: var(--muted); }
 .batChip.low { background: var(--warn); border-color: var(--warn); color: var(--warn-ink); }
 .bandGuide { display: grid; gap: 8px; margin-top: 4px; }
 .bgRow { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: center; min-height: 40px; }
@@ -1301,7 +1303,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">i9Open Beta 8.67 · Placar 4.100.2</p>
+      <p class="note" id="verNote">i9Open Beta 8.68 · Placar 4.101.0</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -2094,7 +2096,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['i9Open 8.67 · ' + ua].concat(rows.map(function (r) {
+    return ['i9Open 8.68 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -2584,7 +2586,7 @@ try { I18N.applyDom(); } catch (e) {}
       return Promise.all(list.map(function (x) {
         var j = {}; try { j = JSON.parse(x.json || '{}') || {}; } catch (e) {}
         var doc = { v: 1, ver: S(j.ver, 40), dev: S(j.dev, 80), os: Math.max(0, Math.min(99, parseInt(j.os, 10) || 0)), t: Math.max(1, Math.round(+j.t || +x.t || 1)),
-          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '8.67', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
+          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '8.68', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
         return db.collection('wearerr').add(doc).then(function () { done.push(x); }, function (e) { dlog('relogio-erro', 'não subiu: ' + ((e && e.code) || 'erro')); });
       })).then(function () { if (done.length) { dlog('relogio-erro', done.length + ' enviado(s) ao painel'); return w.errorsDone(ids(done)); } });
     }).catch(function () {}).then(function () { werrBusy = false; });
@@ -5582,6 +5584,7 @@ try { I18N.applyDom(); } catch (e) {}
       }
     }
     function onEvt(c, ev) {
+      if (c.rd) return;   // 8.68: valor vindo de readValue() (leitura da bateria), não é gesto
       var dv = ev.target.value; if (!dv || dv.byteLength < 6 || dv.getUint8(0) !== 1) return;
       var code = dv.getUint8(1), g = GN[code], n = dv.getUint16(2, true), bat = dv.getUint8(4), rssi = dv.getInt8(5);
       setBat(c, bat);
@@ -5848,6 +5851,7 @@ try { I18N.applyDom(); } catch (e) {}
         c.hw = hw; c.dev = dev; c.evt = ch[0]; c.cfgc = ch[2]; c.cmd = ch[3]; c.up = true; c.fw = '';
         c.off = null; c.offReq = 0; c.downAt = 0; c.touchAt = Date.now();   // 7.35: ligou de novo
         c.last = null;   // nova conexão: a pulseira pode ter reiniciado e o contador recomeçado
+        clearTimeout(c.batT); c.gen = (c.gen | 0) + 1; c.rd = false;   // 8.68: a leitura da bateria pertence a esta conexão
         c.bat = 255;     // a pulseira manda a bateria logo depois de conectar (firmware v0.3+)
         try { var f = []; for (var i = 7; i < Math.min(19, info.byteLength); i++) { var x = info.getUint8(i); if (x) f.push(String.fromCharCode(x)); } c.fw = f.join(''); } catch (e) {}
         conns[hw] = c; devs[dev.id || hw] = dev;
@@ -5856,22 +5860,48 @@ try { I18N.applyDom(); } catch (e) {}
         var en = entryHw(hw); if (en) { c.team = en.team; if (c.fw && en.fw !== c.fw) { en.fw = c.fw; persist(); } }
         if (c.fw) dlog('firmware', hw.replace(/[^0-9A-Fa-f]/g, '').slice(-4).toUpperCase() + ' ' + c.fw);
         if (en) fwWarn(c);
-        return c.evt.startNotifications().then(function () { return sendCfg(c); }).then(function () { tel('p_band_conn'); refresh(); return c; });
+        return c.evt.startNotifications().then(function () { return sendCfg(c); }).then(function () { tel('p_band_conn'); refresh(); readBat(c, 0); return c; });
+      });
+    }
+    // 8.68: depois de conectar, lê a característica EVENT (tem READ): o byte 4 é a bateria (255 = sem leitura ainda). Se vier 255,
+    // repete (1,5 s, 1,5 s, 5 s…), sem depender só da notificação. Depois de ler, relê a cada 5 min (a bateria muda devagar) e isso
+    // serve também de teste do enlace: se a leitura falhar 2 vezes seguidas com a pulseira dada como "conectada", derruba e reconecta.
+    // O valor lido NÃO é gesto (c.rd faz o onEvt ignorar: o Chrome dispara characteristicvaluechanged também na leitura).
+    var BAT_FAST = [1500, 1500, 5000, 5000, 10000, 10000], BAT_SLOW = 300000;
+    function readBat(c, k, bad) {
+      clearTimeout(c.batT); if (!c.up || !c.evt) return;
+      var tok = c.tok = (c.tok | 0) + 1, gen = c.gen;
+      c.rd = true;
+      var p; try { p = c.evt.readValue(); } catch (e) { p = Promise.reject(e); }
+      p.then(function (dv) {
+        c.rd = false; if (!c.up || c.gen !== gen || c.tok !== tok) return;
+        var b = 255; if (dv && dv.byteLength >= 6 && dv.getUint8(0) === 1) b = dv.getUint8(4);
+        if (b !== 255) { setBat(c, b); refresh(); c.batT = setTimeout(function () { readBat(c, 0, 0); }, BAT_SLOW); return; }
+        c.batT = setTimeout(function () { readBat(c, k + 1, 0); }, BAT_FAST[Math.min(k, BAT_FAST.length - 1)]);   // 255: tenta de novo, sem desistir
+      }, function (e) {
+        c.rd = false; if (!c.up || c.gen !== gen || c.tok !== tok) return;
+        dlog('leitura', c.hw.slice(-4) + ' falhou ' + ((e && (e.message || e.name)) || ''));
+        if (bad >= 1) { try { c.dev.gatt.disconnect(); } catch (x) {} down(c.dev); return; }   // 2 falhas seguidas: o enlace morreu sem avisar
+        c.batT = setTimeout(function () { readBat(c, k + 1, bad + 1); }, 2500);
       });
     }
     function watchDrop(dev) {
       if (dev._bw) return; dev._bw = true;
-      dev.addEventListener('gattserverdisconnected', function () {
+      dev.addEventListener('gattserverdisconnected', function () { down(dev); });
+    }
+    function down(dev) {
+      {
         // 7.35: por que caiu? pedido do app (comando 3), dormiu por 30 min sem toque, ou não dá para saber
         // (fora do alcance ou desligada no botão; depois de 5 min sem conexão ela dorme sozinha)
         Object.keys(conns).forEach(function (k) { var c = conns[k]; if (c.dev !== dev || !c.up) return;
           c.up = false; c.downAt = Date.now(); dlog('caiu', c.hw.slice(-4) + (document.hidden ? ' tela-off' : ''));
           c.off = (c.offReq && Date.now() - c.offReq < 15000) ? 'cmd' : (c.touchAt && Date.now() - c.touchAt >= IDLE_MS) ? 'idle' : null;
           if (c.off === 'idle') { var e = entryHw(c.hw); if (e) showToast(Tf('A pulseira de {0} desligou sozinha (30 min sem toque).', nm(e.team))); }
+          clearTimeout(c.batT); c.rd = false;
           if (c.offWait) c.offWait();
         });
         refresh(); again(dev, 0);
-      });
+      }
     }
     // Conexão robusta: uma tentativa por vez, com limite de tempo. No Chrome do Android o connect()
     // pode ficar pendurado quando a pulseira está fora de alcance; sem o limite as novas tentativas paravam.
@@ -5915,15 +5945,35 @@ try { I18N.applyDom(); } catch (e) {}
       return p;
     }
     function knownDev(dev) { return cfg().list.some(function (e) { return e.devId === dev.id || (conns[e.id] && conns[e.id].dev === dev); }); }
-    function again(dev, n) {   // tenta sempre, enquanto a pulseira estiver associada (ela pode ter sido desligada, ligada ou ter saído de alcance)
+    // 8.68: nunca desiste. Cada chamada de again() substitui a anterior (dev._gen). No app nativo (dev.bxWaitSeen, ver bridge.js 1.10) o
+    // Bluetooth só tenta conectar quando VÊ a pulseira anunciando: a busca é reiniciada a cada ~25 s (o Android limita 5 inícios de busca
+    // por 30 s) e evita centenas de connectGatt falhos, que no Android acabavam esgotando as conexões e travando até fechar o app.
+    // Sem busca (Chrome) ou se a busca falhar: tentativa direta, com intervalo crescente (3 s, depois 6 s, depois 15 s).
+    var SEEN_MS = 25000;
+    function again(dev, n) {
       clearTimeout(retry[dev.id]);
+      var g = dev._gen = (dev._gen | 0) + 1;
       if (!knownDev(dev)) return;
       dev._wait = true;
-      retry[dev.id] = setTimeout(function () {
-        dev._wait = false;
+      var live = function () { return g === dev._gen && knownDev(dev); };
+      var go = function () {
+        if (!live()) return; dev._wait = false;
         if (dev.gatt && dev.gatt.connected && Object.keys(conns).some(function (k) { return conns[k].dev === dev && conns[k].up; })) return;
-        attempt(dev).catch(function () { again(dev, n + 1); });
-      }, n === 0 ? 700 : (n < 20 ? 3000 : 6000));
+        attempt(dev).catch(function () { if (live()) again(dev, n + 1); });
+      };
+      if (n === 0) { retry[dev.id] = setTimeout(go, 700); return; }
+      if (typeof dev.bxWaitSeen === 'function') {
+        retry[dev.id] = setTimeout(function () {
+          if (!live()) return; refresh();
+          dev.bxWaitSeen(SEEN_MS).then(go, function (e) {
+            if (!live()) return;
+            if (e && e.message === 'not-seen') { dlog('busca', 'não vi a pulseira (reinicia)'); again(dev, n + 1); return; }   // reinicia a busca
+            dlog('busca', 'indisponível: ' + ((e && (e.message || e.name)) || '')); retry[dev.id] = setTimeout(go, 15000);        // sem busca: tentativa direta
+          });
+        }, 1000);
+        return;
+      }
+      retry[dev.id] = setTimeout(go, n < 20 ? 3000 : n < 60 ? 6000 : 15000);
     }
     function pick(team) {
       if (!ok() || busy) return;
@@ -5945,8 +5995,8 @@ try { I18N.applyDom(); } catch (e) {}
           if (manual === true) relink(e);
           return;
         }
-        watchDrop(dev); clearTimeout(retry[dev.id]); dev._wait = false;
-        if (manual === true && dev._busy) { try { dev.gatt.disconnect(); } catch (x) {} dev._busy = null; }
+        watchDrop(dev); clearTimeout(retry[dev.id]); dev._wait = false; dev._gen = (dev._gen | 0) + 1;   // cancela a espera/busca em andamento
+        if (manual === true) { try { dev.gatt.disconnect(); } catch (x) {} dev._busy = null; }   // 8.68: solta a conexão antiga (parada ou pendurada) e recomeça
         attempt(dev).then(function () {
           if (manual === true) showToast(Tf('Pulseira de {0} reconectada.', nm(e.team)));
         }, function () {
@@ -5971,6 +6021,14 @@ try { I18N.applyDom(); } catch (e) {}
         ds.forEach(function (d) { var known = cfg().list.some(function (e) { return e.devId === d.id || e.name === d.name; }); if (!known) return; devs[d.id] = d; watchDrop(d); attempt(d).catch(function () { again(d, 1); }); });
       }).catch(function () {}); } catch (e) {}
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reconnect(false); });
+      // 8.68: vigia (1 min): pulseira associada, fora do ar e sem nenhuma tentativa ou espera em andamento → recomeça. Nunca fica parada.
+      setInterval(function () {
+        cfg().list.forEach(function (e) {
+          var c = conns[e.id], dev = (c && c.dev) || devs[e.devId]; if (!dev || (c && c.up) || dev._busy || dev._wait) return;
+          if (c && c.off === 'cmd') return;   // desligada pelo app: o app reconecta quando ela voltar, mas sem insistir agora
+          watchDrop(dev); again(dev, 1);
+        });
+      }, 60000);
       dot();
     }
     function ident(c) { if (c && c.up) write(c, c.cmd, new Uint8Array([1])).catch(function () {}); }
@@ -6039,22 +6097,23 @@ try { I18N.applyDom(); } catch (e) {}
       var top = el('div', 'dvTop'); top.appendChild(tile('band', team));
       var tx = el('div', 'dvTx'); tx.appendChild(el('span', 'dvName', nm(team)));
       var sl = el('span', 'hint bandSt' + (os && os !== 'drop' ? ' off' : '')); sl.appendChild(sdot(pend ? 'wait' : up ? 'on' : e ? (trying ? 'wait' : 'off') : 'none')); sl.appendChild(document.createTextNode(st));
-      if (up && !pend && c.bat !== 255) {
-        var lowB = c.bat <= BAT_LOW, chip = el('span', 'batChip' + (lowB ? ' low' : '')), lvl = Math.max(1, Math.round(c.bat / 100 * 12));
+      var chip = null;
+      if (up && !pend) {   // 8.68: fica sempre no canto direito da linha do topo (não quebra mais conforme a largura); "—" enquanto lê
+        var unk = c.bat === 255, lowB = !unk && c.bat <= BAT_LOW; chip = el('span', 'batChip' + (lowB ? ' low' : '') + (unk ? ' unk' : '')); var lvl = unk ? 0 : Math.max(1, Math.round(c.bat / 100 * 12));
         chip.title = T('Bateria da pulseira');
-        chip.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M21.5 10.5v3"/><rect x="5" y="9.5" width="' + lvl + '" height="5" rx="0.5" fill="currentColor" stroke="none"/></svg>';
-        chip.appendChild(document.createTextNode(c.bat + '%')); sl.appendChild(chip);
+        chip.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M21.5 10.5v3"/>' + (unk ? '' : '<rect x="5" y="9.5" width="' + lvl + '" height="5" rx="0.5" fill="currentColor" stroke="none"/>') + '</svg>';
+        chip.appendChild(document.createTextNode(unk ? '—' : c.bat + '%'));
       }
       tx.appendChild(sl);
       if (e && !pend) { var fv = fwOf(e); if (fwOld(fv)) tx.appendChild(el('span', 'hint bandFw old', Tf('Firmware {0} · desatualizado (atual: {1})', fv, FW_LATEST))); }   // atualizado: só na aba Ajuda
       if (e && !up && !pend && os) tx.appendChild(el('span', 'hint bandOffH', os === 'drop' ? T('Se ela estiver longe, chegue perto: o app reconecta sozinho. Se foi desligada, segure o botão 1 s para ligar.') : T('Para ligar, segure o botão 1 s. O app reconecta sozinho.')));
-      top.appendChild(tx); f.appendChild(top);
+      top.appendChild(tx); if (chip) top.appendChild(chip); f.appendChild(top);
       var a = el('div', 'actions dvActs');
       if (!e || pend) a.appendChild(btn(e ? T('Trocar pulseira') : T('Associar pulseira'), e ? '' : 'primary', function () { pick(team); }));
       if (pend) { a.appendChild(btn(T('Piscar de novo'), '', function () { ident(pending.c); })); a.appendChild(btn(T('Cancelar'), '', function () { pending = null; refresh(); })); }
       if (e && !pend) {
         if (up) a.appendChild(btn(T('Identificar'), '', function () { ident(c); }));
-        else a.appendChild(btn(trying && !(os && os !== 'drop') ? T('Reconectando…') : T('Reconectar'), 'primary', function () { reconnect(true); }));
+        else a.appendChild(btn(T('Reconectar'), 'primary', function () { reconnect(true); }));   // 8.68: sempre clicável: solta a conexão antiga e recomeça
         if (up) a.appendChild(btn(T('Desligar pulseira'), '', function () { turnOff(c).then(function (k) { showToast(k ? Tf('Pulseira de {0} desligada.', nm(team)) : T('A pulseira não desligou. Ela precisa do firmware v0.4 ou mais novo; por enquanto, segure o botão 5 s.')); refresh(); }); }));
         a.appendChild(btn(T('Trocar pulseira'), '', function () { pick(team); }));
         a.appendChild(btn(T('Remover'), 'ghost danger', function () { remove(team); }));
@@ -6140,7 +6199,7 @@ try { I18N.applyDom(); } catch (e) {}
     return { init: init, render: render, route: route, wearSeen: wearSeen, handle: function () {}, upCount: function () { return upList().length; }, offAll: offAll,
       // 7.37 (iPhone): pulseiras para o nativo e, na volta, o último toque que ele já contou (os atrasados são ignorados)
       handList: function () { return cfg().list.map(function (e) { return { id: e.devId || (conns[e.id] && conns[e.id].dev && conns[e.id].dev.id) || '', team: e.team, hw: e.id }; }).filter(function (x) { return x.id; }); },
-      setLast: function (m) { Object.keys(conns).forEach(function (k) { var c = conns[k], id = c.dev && c.dev.id; if (id && m && typeof m[id] === 'number') c.last = m[id]; }); }, _t: { fwOld: fwOld, FW_LATEST: FW_LATEST, turnOff: turnOff, offState: offState, onEvt: onEvt, conns: conns, entry: entry, assign: assign, MODES: MODES, cfg: cfg, cfgBytes: cfgBytes, setPending: function (p) { pending = p; } } };
+      setLast: function (m) { Object.keys(conns).forEach(function (k) { var c = conns[k], id = c.dev && c.dev.id; if (id && m && typeof m[id] === 'number') c.last = m[id]; }); }, _t: { readBat: readBat, fwOld: fwOld, FW_LATEST: FW_LATEST, turnOff: turnOff, offState: offState, onEvt: onEvt, conns: conns, entry: entry, assign: assign, MODES: MODES, cfg: cfg, cfgBytes: cfgBytes, setPending: function (p) { pending = p; } } };
   })();
   window.BXBand = BAND; BAND.init();
   $('bBand').addEventListener('click', function () { BAND.render(); openSheet('shBand'); });
@@ -6748,7 +6807,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '8.67', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '8.68', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -7695,7 +7754,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '8.67', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '8.68', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
