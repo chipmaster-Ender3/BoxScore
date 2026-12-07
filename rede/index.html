@@ -280,7 +280,7 @@ main .dot,main .crow .ub{background:var(--ball);color:var(--act-ink)}
 (function () {
   'use strict';
   BXMods.mark('rede');
-  var VERSION = '0.72.27';   // 8.39: estava parado em 0.72.0 (aparecia no topo); segue o modules.json
+  var VERSION = '0.72.28';   // 8.39: estava parado em 0.72.0 (aparecia no topo); segue o modules.json
   var FB_CFG = { apiKey: 'AIzaSyD_L90YxJAVRuTfPqwNbETJlbV9BYdnuYI', authDomain: 'boxsocore.firebaseapp.com', projectId: 'boxsocore', storageBucket: 'boxsocore.firebasestorage.app', messagingSenderId: '639383913161', appId: '1:639383913161:web:a9bb75fcf99f4b03378318' };
   var FB_VER = '10.12.2', FB_LIBS = ['app', 'auth', 'firestore'];
   var HOUR = 3600000;
@@ -847,7 +847,7 @@ main .dot,main .crow .ub{background:var(--ball);color:var(--act-ink)}
     return loadFB().then(function () {
       firebase.initializeApp(FB_CFG);
       S.auth = firebase.auth(); S.db = firebase.firestore();
-      try { if (window.BXTel) { BXTel.init({ module: 'rede', build: '8.65', lang: LG, getDb: function () { return S.db; }, getUid: function () { return S.user ? S.user.uid : null; } }); tel('r_open'); } } catch (x) {}
+      try { if (window.BXTel) { BXTel.init({ module: 'rede', build: '8.67', lang: LG, getDb: function () { return S.db; }, getUid: function () { return S.user ? S.user.uid : null; } }); tel('r_open'); } } catch (x) {}
       try { S.db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
       try { S.auth.getRedirectResult().catch(function () {}); } catch (e) {}
       S.auth.onAuthStateChanged(function (u) { if (!u || (RT.uid && RT.uid !== u.uid)) rtStop(); S.user = u || null; paintGate(); if (u) { loadFriends(); loadFollows(); loadBlocks().then(reload); ensureProfile(); acctCheck(u); } });
@@ -967,6 +967,9 @@ main .dot,main .crow .ub{background:var(--ball);color:var(--act-ink)}
     ]).then(function (rs) {
       var m = {}, cs = rs.pop(), pa = rs.pop(), pb = rs.pop(), po = {};
       [pb, pa].forEach(function (sn) { sn.docs.forEach(function (d) { var x = d.data(); x.id = d.id; if (x.authorUid === uid || !S.blocks[x.authorUid]) po[d.id] = x; }); });
+      return pausedFilter(po).then(function (po2) { return [m, cs, po2, rs]; });
+    }).then(function (a) {
+      var m = a[0], cs = a[1], po = a[2], rs = a[3];
       S.posts = po;
       S.chats = cs.docs.map(function (d) { var c = d.data(); c.id = d.id; return c; }).filter(function (c) { return !S.blocks[pairOther(c)]; });
       rs.forEach(function (s) { s.docs.forEach(function (d) { var x = d.data(); x.id = d.id; m[d.id] = x; }); });
@@ -1575,6 +1578,23 @@ main .dot,main .crow .ub{background:var(--ball);color:var(--act-ink)}
   function unfollow(uid) {
     S.db.collection('follows').doc(S.user.uid + '_' + uid).delete().then(function () { delete S.follows[uid]; paint(); }).catch(function () { toast(T('fail')); });
   }
+  // 8.66: posts de quem pausou a conta não aparecem no feed. A conta pausada publica o perfil mínimo com paused: true
+  // (profiles/{uid}); uma leitura por autor, guardada por 10 min. Erro de leitura = mostra (não esconde por engano).
+  var PZ = {};
+  function pausedFilter(map) {
+    var me = S.user && S.user.uid, now = Date.now(), need = [], seen = {};
+    Object.keys(map).forEach(function (k) {
+      var a = map[k].authorUid;
+      if (!a || a === me || seen[a]) return; seen[a] = 1;
+      if (!PZ[a] || now - PZ[a].at > 600000) need.push(a);
+    });
+    return Promise.all(need.map(function (u) {
+      return S.db.collection('profiles').doc(u).get().then(function (d) { PZ[u] = { p: !!(d.exists && d.data().paused), at: now }; }, function () { PZ[u] = { p: false, at: now - 540000 }; });
+    })).then(function () {
+      Object.keys(map).forEach(function (k) { var a = map[k].authorUid; if (a !== me && PZ[a] && PZ[a].p) delete map[k]; });
+      return map;
+    });
+  }
   function loadPublic(force) {
     if (!S.user || !S.db) return;
     if (!force && Date.now() - S.pubAt < 60000) return;
@@ -1582,8 +1602,10 @@ main .dot,main .crow .ub{background:var(--ball);color:var(--act-ink)}
     var qs = []; for (var i = 0; i < 7; i++) qs.push(S.db.collection('posts').where('vis', '==', 'public').where('pubDay', '==', utcDay(i)).limit(25).get().catch(function () { return { docs: [] }; }));
     Promise.all(qs).then(function (rs) {
       var m = {}; rs.forEach(function (sn) { sn.docs.forEach(function (d) { var x = d.data(); x.id = d.id; if (!S.blocks[x.authorUid]) m[d.id] = x; }); });
+      return pausedFilter(m);
+    }).then(function (m) {
       S.pub = m; S.pubLoading = false; paint();
-    });
+    }, function () { S.pubLoading = false; paint(); });
   }
   function reportPost(id) {
     var p = S.posts[id] || S.pub[id]; if (!p) return;
