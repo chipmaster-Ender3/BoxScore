@@ -46,6 +46,9 @@ html[data-board="night"] .side .pts { text-shadow: 0 0 30px rgba(140,180,255,.35
 .bth .mini i.r::after { inset: 14% 10% 14% 0; border-right: 2px solid rgba(255,255,255,.85); border-left: 0; }
 .bth .mini.classic i.l { background: var(--p1); } .bth .mini.classic i.r { background: var(--p2); }
 .bth .mini.classic i.l::after, .bth .mini.classic i.r::after { display: none; }
+/* 8.69: "Seguir a quadra" (Configurações do relógio): os três pisos lado a lado */
+.bth .mini.auto i.l, .bth .mini.auto i.r { background: linear-gradient(90deg, #C35A2E 0 33%, #5DA043 33% 66%, #2D63AD 66%); }
+.bth .mini.auto i.l::after, .bth .mini.auto i.r::after { display: none; }
 .bth .mini.clay i.l, .bth .mini.clay i.r { background: #C35A2E; }
 .bth .mini.grass i.l, .bth .mini.grass i.r { background: repeating-linear-gradient(90deg, #5DA043 0 6px, #4C8A36 6px 12px); }
 .bth .mini.hard i.l, .bth .mini.hard i.r { background: linear-gradient(#2D63AD, #2D63AD) 50% 50% / 80% 72% no-repeat, #2F7351; }
@@ -1303,7 +1306,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">i9Open Beta 8.68 · Placar 4.101.0</p>
+      <p class="note" id="verNote">i9Open Beta 8.69 · Placar 4.102.0</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -1873,6 +1876,7 @@ try { I18N.applyDom(); } catch (e) {}
       st.setProperty('--p1t', legibleOnPanel(c.p1)); st.setProperty('--p2t', legibleOnPanel(c.p2));
     } else { ['--mid-bg', '--mid-ink', '--mid-muted'].forEach(function (k) { st.removeProperty(k); }); }
     if (c.midNum) st.setProperty('--mid-num', c.midNum); else st.removeProperty('--mid-num');
+    try { if (G && G.state) wearSync(false); } catch (x) {}   // 8.69: mudou a cor no Placar → muda no relógio (tema Personalizado, cores Automático)
     var warn = $('cWarn'), bad = [];
     if (contrast(c.num, c.p1) < 3) bad.push(T("jogador 1"));
     if (contrast(c.num, c.p2) < 3) bad.push(T("jogador 2"));
@@ -2096,7 +2100,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['i9Open 8.68 · ' + ua].concat(rows.map(function (r) {
+    return ['i9Open 8.69 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -2436,7 +2440,7 @@ try { I18N.applyDom(); } catch (e) {}
     var st = P.settings;
     var session = { G: G, mode: (P.bands && P.bands.mode) || 'fast', bands: BAND.handList(), i18n: bgI18n(), at: Date.now(),
       settings: { voice: st.voice, nameOnPoint: st.nameOnPoint, stakes: st.stakes, aceSay: st.aceSay, serveCall: st.serveCall, alertBP: st.alertBP, alertGP: st.alertGP, rate: st.rate, volume: st.volume, voiceName: st.voiceName } };
-    session.wear = { id: wearId(), q: wear.q };   // 7.94: o nativo continua a contagem q do /bx/score
+    session.wear = { id: wearId(), q: wear.q }; session.look = wearLook();   // 7.94: o nativo continua a contagem q do /bx/score
     var lh = SY.role === 'sec' ? null : liveHand(); if (lh) { session.live = lh.live; session.liveAuth = lh.liveAuth; }   // 7.49: ao vivo continua com a tela bloqueada
     if (SY.role === 'sec') {   // 8.18: secundário com a tela bloqueada: os toques viram eventos para o principal (sem falar: quem fala é o principal)
       session.settings.voice = false;
@@ -2488,12 +2492,13 @@ try { I18N.applyDom(); } catch (e) {}
   // Só envia quando mudou (compara sem o contador q). Com a tela bloqueada quem envia é o nativo (BXCore.sessionWear).
   var wear = { q: 0, key: '' };
   function wearId() { return String((G.meta && G.meta.id) || '').replace(/-/g, '').slice(-8); }   // curto: só precisa mudar a cada partida
+  function wearLook() { var c = P.settings.colors || {}; return { c1: c.p1, c2: c.p2 }; }   // 8.69: cores dos lados para os temas do relógio
   function wearSync(force) {
     var w = window.BXWear; if (!w || !w.score || bgHanded) return;
-    var id = wearId(), key = BXCore.wearScore(G, id, 0);
+    var id = wearId(), lk = wearLook(), key = BXCore.wearScore(G, id, 0, lk);
     if (!force && key === wear.key) return;
     wear.key = key; wear.q++;
-    w.score(BXCore.wearScore(G, id, wear.q));
+    w.score(BXCore.wearScore(G, id, wear.q, lk));
   }
   // 7.99 (relógio 0.5+): foto de cada lado para o círculo do relógio (/bx/photo). JPEG 128×128 (~70%), a mesma foto do Placar;
   // dupla = as duas fotos lado a lado. Só manda quando a foto ou o jogador muda; o nativo guarda e reenvia a cada /bx/hello.
@@ -2586,7 +2591,7 @@ try { I18N.applyDom(); } catch (e) {}
       return Promise.all(list.map(function (x) {
         var j = {}; try { j = JSON.parse(x.json || '{}') || {}; } catch (e) {}
         var doc = { v: 1, ver: S(j.ver, 40), dev: S(j.dev, 80), os: Math.max(0, Math.min(99, parseInt(j.os, 10) || 0)), t: Math.max(1, Math.round(+j.t || +x.t || 1)),
-          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '8.68', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
+          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '8.69', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
         return db.collection('wearerr').add(doc).then(function () { done.push(x); }, function (e) { dlog('relogio-erro', 'não subiu: ' + ((e && e.code) || 'erro')); });
       })).then(function () { if (done.length) { dlog('relogio-erro', done.length + ' enviado(s) ao painel'); return w.errorsDone(ids(done)); } });
     }).catch(function () {}).then(function () { werrBusy = false; });
@@ -5819,9 +5824,23 @@ try { I18N.applyDom(); } catch (e) {}
           row.appendChild(el('span', 'hint', Tf('De {0} a {1}', mn + (un ? ' ' + un : ''), mx + (un ? ' ' + un : ''))));
         } else if (it.t === 'choice') {
           var sg = el('div', 'seg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', String(it.name));
+          var pvOn = it.opts.some(function (o) { return o && /^[a-z]+$/.test(String(o.pv || '')); });   // 8.69: opção com prévia ("pv") = cartões do tema, como em Ajustes › Tema do placar
+          if (pvOn) {
+            sg = el('div', 'bthemes'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', String(it.name));
+            it.opts.forEach(function (o) {
+              if (!o || o.name == null) return;
+              var tb = el('button', 'bth'); tb.type = 'button'; tb.setAttribute('aria-pressed', String(o.v === it.val));
+              var mm = el('span', 'mini ' + String(o.pv || '')); mm.setAttribute('aria-hidden', 'true'); mm.innerHTML = '<i class="l"></i><i></i><i class="r"></i>';
+              tb.appendChild(mm); tb.appendChild(el('span', null, String(o.name)));
+              tb.addEventListener('click', function () { if (o.v !== it.val) watchCfgSet(it, o.v); });
+              sg.appendChild(tb);
+            });
+            row.appendChild(sg); if (it.hint) row.appendChild(el('span', 'hint', String(it.hint))); body.appendChild(row); return;
+          }
           it.opts.forEach(function (o) { if (!o || o.name == null) return; var b = el('button', null, String(o.name)); b.type = 'button'; b.setAttribute('aria-pressed', String(o.v === it.val)); b.addEventListener('click', function () { if (o.v !== it.val) watchCfgSet(it, o.v); }); sg.appendChild(b); });
           if (it.opts.length > 3) sg.classList.add('wrap');
           row.appendChild(sg);
+          if (it.hint) row.appendChild(el('span', 'hint', String(it.hint)));   // 8.69: texto de ajuda do item (vem do relógio)
         } else {
           var a = el('div', 'swatches');
           if (it.auto != null) { var au = el('button', 'swatch auto'); au.type = 'button'; au.title = String(it.auto); au.setAttribute('aria-label', String(it.auto)); au.setAttribute('aria-pressed', String(it.val === '')); au.addEventListener('click', function () { if (it.val !== '') watchCfgSet(it, ''); }); a.appendChild(au); }
@@ -6807,7 +6826,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '8.68', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '8.69', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -7754,7 +7773,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '8.68', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '8.69', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });

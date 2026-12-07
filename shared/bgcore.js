@@ -144,7 +144,7 @@
   function sessionStart(json) {
     var o = typeof json === 'string' ? JSON.parse(json) : json;
     S = { G: o.G, settings: o.settings || {}, bands: o.bands || [], mode: MODES[o.mode] ? o.mode : 'fast', lock: 0, changed: false, n: 0, live: o.live || null,
-      wid: String((o.wear && o.wear.id) || ''), wq: +((o.wear && o.wear.q) || 0),   // 7.94: placar do relógio (id e contador continuam da página)
+      wid: String((o.wear && o.wear.id) || ''), wq: +((o.wear && o.wear.q) || 0), look: o.look || null,   // 7.94: placar do relógio (id e contador continuam da página)
       duo: o.duo && o.duo.sid ? { sid: String(o.duo.sid), q: +o.duo.q || 1, last: '', hb: 0 } : null,   // 8.16: dois celulares (principal com a tela bloqueada)
       sec: o.sec && o.sec.sid ? { sid: String(o.sec.sid), n: +o.sec.n || 0, by: String(o.sec.by || ''), d: String(o.sec.d || '').slice(0, 40), out: [], lastG: '' } : null };   // 8.18: secundário com a tela bloqueada
     return JSON.stringify({ ok: true, info: info(S.G) });
@@ -336,7 +336,11 @@
   // 8.00 (relógio 0.7): idioma escolhido no app, para o relógio mostrar os textos nele
   var WLANGS = { 'pt-BR': 1, 'pt-PT': 1, en: 1, es: 1, fr: 1, de: 1 };
   function wearLang() { var l = ''; try { l = root.I18N && root.I18N.lang ? root.I18N.lang() : ''; } catch (e) {} return WLANGS[l] ? l : 'pt-BR'; }
-  function wearScore(G, id, q) {
+  // 8.69: piso do Novo jogo → tema do relógio (o mesmo mapa do Placar: SURF_THEME); sem piso ou "Outro": undefined
+  var WSURF = { saibro: 'clay', grama: 'grass', rapida: 'hard', carpete: 'hard' };
+  function wearSurf(x) { return WSURF[x] || undefined; }
+  function wearHex(x) { return /^#[0-9a-fA-F]{6}$/.test(String(x || '')) ? String(x).toUpperCase() : undefined; }
+  function wearScore(G, id, q, look) {
     if (!G || !G.state) return JSON.stringify({ v: 2, on: 0 });
     var s = G.state, m = G.meta || {}, d = E().display(s), over = s.winner !== null, n = function (x) { return +x | 0; }, nm = m.names || [];
     var sets = (s.sets || []).map(function (r) { var g = r.games || [0, 0]; return r.kind === 'super' && r.tb ? [n(r.tb[0]), n(r.tb[1])] : [n(g[0]), n(g[1])]; });
@@ -350,7 +354,8 @@
       e: e, t0: +(m.playStart || m.startedAt) || undefined, t1: over ? (+m.endedAt || undefined) : undefined,   // 8.45 (relógio 1.14.2): tempo de jogo
       ss: !over && (d.server === 0 || d.server === 1) && (d.serveSide === 'right' || d.serveSide === 'left') ? (d.serveSide === 'right' ? 0 : 1) : undefined,   // 8.56: lado do saque (Apple Watch 0.5, Wear OS 1.17)
       w: wearWarm(m.warm),
-      lv: m.live && m.live.on ? 1 : undefined });   // 8.60 (Wear OS 1.18, Apple Watch 0.5.4): partida transmitida no Ao vivo → selo AO VIVO no relógio
+      lv: m.live && m.live.on ? 1 : undefined,
+      sf: wearSurf(m.surface), c1: wearHex(look && look.c1), c2: wearHex(look && look.c2) });   // 8.69 (Wear OS 1.19): piso da quadra (clay|grass|hard) e cores dos lados do Placar, para os temas do relógio   // 8.60 (Wear OS 1.18, Apple Watch 0.5.4): partida transmitida no Ao vivo → selo AO VIVO no relógio
   }
   // 8.56 (Apple Watch 0.5, Wear OS 1.17): aquecimento para o relógio, só enquanto existe; quando acaba, o campo some
   // (o relógio mostra "Fim do aquecimento"). O relógio conta sozinho com pe (fim da fase atual) e d.
@@ -360,7 +365,7 @@
     if (!w.paused && w.phaseStart) o.pe = Math.round(+w.phaseStart + (w.plan[i].sec | 0) * 1000);
     return o;
   }
-  function sessionWear() { if (!S) return JSON.stringify({ v: 2, on: 0 }); S.wq++; return wearScore(S.G, S.wid, S.wq); }
+  function sessionWear() { if (!S) return JSON.stringify({ v: 2, on: 0 }); S.wq++; return wearScore(S.G, S.wid, S.wq, S.look); }
 
   /* 7.87: pronúncia só no texto que vai para a voz (a tela continua "ACE"). Cada voz lê do seu jeito:
      a grafia fonética por idioma faz o "ace" soar como em inglês ("eis", que se lê "êis"). Para ajustar outra palavra, acrescente aqui. */
