@@ -1,4 +1,4 @@
-/* BoxScore — imagens dos cabeçalhos (shared 1.5.1, Beta 7.20; 7.50: cenas live_* da página ao vivo, por piso; 7.64: warm_* e rest_*)
+/* BoxScore — imagens dos cabeçalhos (shared 1.5.1, Beta 7.20; 8.70: cena wcfg da janela Configurações do relógio; 7.50: cenas live_* da página ao vivo, por piso; 7.64: warm_* e rest_*)
  * Cada janela do Placar e cada tela da Comunidade tem uma ilustração de tênis ligada ao seu título,
  * desenhada aqui no canvas (sem fotos de terceiros, funciona sem internet). O assunto fica à direita;
  * o título vai à esquerda, sobre um escurecimento feito no CSS.
@@ -229,12 +229,47 @@
   }
 
   // ---------- cenas (assunto à direita) ----------
+  // 8.70: imagem da janela "Configurações do relógio" — noite com refletores, saibro com granulado e o relógio com o placar em degradê (metade saibro, metade azul)
+  function watchCfgScene(c, r) {
+    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050B14'); g.addColorStop(.55, '#0E2347'); g.addColorStop(1, '#173A73'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    [[W * .18, .75], [W * .92, .6]].forEach(function (p) { var l = c.createRadialGradient(p[0], -20, 10, p[0], -20, 330); l.addColorStop(0, 'rgba(255,246,204,' + p[1] + ')'); l.addColorStop(1, 'rgba(255,246,204,0)'); c.fillStyle = l; c.fillRect(0, 0, W, H); });
+    c.fillStyle = 'rgba(255,246,204,.05)';
+    [[120, 0, 40, 230, 330, 230, 260, 0], [860, 0, 780, 230, 1010, 230, 950, 0]].forEach(function (q) { c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.lineTo(q[4], q[5]); c.lineTo(q[6], q[7]); c.closePath(); c.fill(); });
+    g = c.createLinearGradient(0, 196, 0, H); g.addColorStop(0, '#D9825A'); g.addColorStop(.2, '#C4603A'); g.addColorStop(.7, '#8A3C20'); g.addColorStop(1, '#4E2412'); c.fillStyle = g; c.fillRect(0, 196, W, H - 196);   // saibro
+    grain(c, r, 2600, .09, 0, 196, W, H - 196);
+    c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(0, 196, W, H - 196);
+    c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(0, 196, W, 3); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, 235, W, 2);
+    c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(745, 262, 190, 20, 0, 0, Math.PI * 2); c.fill();   // sombra
+    c.save(); c.translate(742, 152); c.rotate(-9 * Math.PI / 180); c.scale(.74, .74);
+    g = c.createLinearGradient(-44, 0, 44, 0); g.addColorStop(0, '#11161C'); g.addColorStop(.5, '#2A323C'); g.addColorStop(1, '#11161C'); c.fillStyle = g; rr(c, -44, -170, 88, 340, 22); c.fill();   // alça
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 3; [-150, -130, 130, 150].forEach(function (y) { c.beginPath(); c.moveTo(-30, y); c.lineTo(30, y); c.stroke(); });
+    g = c.createLinearGradient(-90, -90, 90, 90); g.addColorStop(0, '#5A6572'); g.addColorStop(.5, '#2B323A'); g.addColorStop(1, '#454F5B'); c.fillStyle = g; rr(c, -90, -90, 180, 180, 48); c.fill();   // caixa
+    c.strokeStyle = 'rgba(200,224,42,.18)'; c.lineWidth = 16; rr(c, -90, -90, 180, 180, 48); c.stroke();
+    c.strokeStyle = '#C8E02A'; c.lineWidth = 6; rr(c, -90, -90, 180, 180, 48); c.stroke();   // aro lima
+    c.fillStyle = '#05090D'; rr(c, -72, -72, 144, 144, 36); c.fill();   // tela
+    c.save(); rr(c, -70, -70, 140, 140, 34); c.clip();
+    var l = c.createLinearGradient(-70, -70, 0, 70); l.addColorStop(0, '#E68A5F'); l.addColorStop(.25, '#C4603A'); l.addColorStop(1, '#7A3219'); c.fillStyle = l; c.fillRect(-70, -70, 70, 140);
+    var q = c.createLinearGradient(0, -70, 70, 70); q.addColorStop(0, '#5E9A82'); q.addColorStop(.15, '#3F6FC0'); q.addColorStop(.6, '#2C52A0'); q.addColorStop(1, '#14295F'); c.fillStyle = q; c.fillRect(0, -70, 70, 140);
+    grain(c, r, 700, .1, -70, -70, 140, 140);
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(-2, -70, 4, 140); c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(-70, -70, 140, 140);
+    c.restore();
+    c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.45)'; c.fillStyle = '#FFFFFF';
+    c.font = '800 46px sans-serif'; c.lineWidth = 3; [['30', -35], ['15', 35]].forEach(function (t) { c.strokeText(t[0], t[1], 16); c.fillText(t[0], t[1], 16); });
+    c.font = '700 12px sans-serif'; c.lineWidth = 2; c.strokeText('i9Open', 0, -42); c.fillText('i9Open', 0, -42); c.strokeText('6-4  3-2', 0, 48); c.fillText('6-4  3-2', 0, 48);
+    c.fillStyle = '#C8E02A'; c.beginPath(); c.arc(-35, -26, 5, 0, Math.PI * 2); c.fill();   // quem saca
+    c.restore();
+    c.save(); c.strokeStyle = '#7FD3FF'; c.lineWidth = 7; c.lineCap = 'round';   // ondas de sinal
+    [[44, 1], [68, .65], [92, .35]].forEach(function (w) { c.globalAlpha = w[1]; c.beginPath(); c.arc(672, 108, w[0], 3.5, 4.5); c.stroke(); });
+    c.restore();
+    ball(c, 630, 214, 20, true);
+  }
   var SCENES = {
     'new': function (c, r) { surface(c, 'clay', r); lines(c, [[0, 230, W, 230], [700, 0, 700, 230]]); dotted(c, [560, 250, 640, 30, 800, 70]); rk(c, 600, 210, .48, -0.7, 'a'); ball(c, 805, 72, 26); },
     prof: function (c, r) { surface(c, 'grass', r); lines(c, [[0, 60, W, 60], [520, 60, 520, H]]); rk(c, 880, 190, .5, 0.5, 'b'); avatar(c, 720, 150, 92); ball(c, 800, 230, 24); },
     set: function (c, r) { surface(c, 'hard', r); lines(c, [[120, 40, W, 40], [120, 40, 120, H], [120, 170, W, 170]]); rk(c, 760, 230, 1.0, 0.9, 'c'); ball(c, 610, 210, 26); },
     more: function (c, r) { surface(c, 'clay', r); lines(c, [[0, 250, W, 250], [480, 0, 480, 250]]); basket(c, 760, 150, .9, r); ball(c, 590, 255, 22); ball(c, 900, 262, 22); },
     watch: function (c, r) { surface(c, 'night', r); lines(c, [[120, 50, W, 50], [120, 50, 120, H]], 8, 'rgba(220,232,255,.75)'); watchDev(c, 765, 172, .62); ball(c, 905, 252, 20, true); },
+    wcfg: watchCfgScene,
     band: function (c, r) { surface(c, 'night', r); lines(c, [[120, 50, W, 50], [120, 50, 120, H]], 8, 'rgba(220,232,255,.75)'); band(c, 720, 165, .85, '#E2572B'); ball(c, 870, 240, 24, true); },
     contact: function (c, r) { surface(c, 'hard', r); lines(c, [[120, 40, W, 40], [520, 40, 520, H]]); bubble(c, 560, 46, 230, 96, '#F7F5EF', false, '#2D63AD'); bubble(c, 700, 160, 200, 80, '#FFE45C', true, '#7A5A00'); ball(c, 900, 90, 26); },
     share: function (c, r) { surface(c, 'grass', r); lines(c, [[0, 240, W, 240]]); rk(c, 690, 170, .55, -0.55, 'a'); rk(c, 840, 170, .55, 0.55, 'b'); ball(c, 765, 60, 24); ball(c, 900, 50, 18); ball(c, 640, 46, 16); },
