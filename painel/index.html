@@ -8,7 +8,7 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* BoxScore — Painel "Uso do app" (painel 1.2.4, Beta 8.32; tirar celular). Só para a equipe: lê a coleção telemetry e (7.88) as mensagens do Fale conosco. */
+/* BoxScore — Painel "Uso do app" (painel 1.2.5, Beta 8.32; tirar celular). Só para a equipe: lê a coleção telemetry e (7.88) as mensagens do Fale conosco. */
 :root { --bg: #f4f6f7; --card: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #6b6a66; --line: #e2e1dc; --grid: #ecebe6;
   --s1: #2a78d6; --s2: #eb6834; --chip: #0a1014; --chipInk: #fff; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0f0f0e; --card: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #9a998f; --line: #2e2e2b; --grid: #262624;
@@ -154,7 +154,7 @@ ol.steps { text-align: left; color: var(--ink2); }
 <script>
 /* 7.45: ao abrir, confere se a versão publicada é outra; se for, apaga a cópia guardada e recarrega uma vez (o painel não passa pela atualização de módulos do Placar). */
 (function () {
-  var CUR = '1.2.4', base = location.pathname.replace(/[^\/]*$/, '');
+  var CUR = '1.2.5', base = location.pathname.replace(/[^\/]*$/, '');
   if (!window.fetch || !window.caches) return;
   fetch(base + 'index.html?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     var m = /painel (\d+\.\d+\.\d+)/.exec(t); if (!m || m[1] === CUR) return;
@@ -375,7 +375,8 @@ ol.steps { text-align: left; color: var(--ink2); }
       ['Jogos iniciados', fmt(T.p_start), T.p_end > T.p_start ? plural(T.p_end, 'terminado', 'terminados') + ' (inclui jogos começados antes)' : plural(T.p_end, 'terminado', 'terminados') + ' (' + pct(T.p_end, T.p_start) + ')'],
       ['Duração média', A.durN ? fmt(A.durMin / A.durN) + ' min' : '—', A.durN ? 'em ' + plural(A.durN, 'jogo', 'jogos') + ' de até 6 h' : 'nenhum jogo terminado com até 6 h'],
       ['Pontos pela pulseira', pct(band, pts), fmt(pts) + ' pontos marcados'],
-      ['Usaram a Comunidade', fmt(n(A.users.r_open)), pct(n(A.users.r_open), N) + ' das pessoas ativas']
+      ['Usaram a Comunidade', fmt(n(A.users.r_open)), pct(n(A.users.r_open), N) + ' das pessoas ativas'],
+      ['Placar na transmissão', fmt(n(T.v_overlay)), plural(n(T.v_overlay), 'abertura da camada', 'aberturas da camada') + ' · ' + plural(n(T.p_stream), 'configuração do placar', 'configurações do placar')]   // 8.79
     ];
     $('tiles').innerHTML = tiles.map(function (t) { return '<div class="tile"><div class="l">' + esc(t[0]) + '</div><div class="v">' + esc(t[1]) + '</div><div class="n">' + esc(t[2]) + '</div></div>'; }).join('');
 
