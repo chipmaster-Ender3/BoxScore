@@ -28,6 +28,15 @@
   function tip(plog, o) {
     o = o || {}; var me = o.me === 1 ? 1 : 0, kind = o.kind || 'game', last = o.last || '';
     var L = Array.isArray(plog) ? plog : [], c = [];
+    // 8.81: batimento ao vivo do relógio ({bpm, lim}); só entra se o relógio mandou há pouco. lim = limite de aviso do relógio (170 se não veio).
+    var hr = o.hr && o.hr.bpm >= 30 && o.hr.bpm <= 240 ? o.hr : null;
+    if (hr) {
+      var lim = hr.lim >= 100 && hr.lim <= 220 ? hr.lim : 170;
+      if (kind === 'rest') {
+        if (hr.bpm >= lim - 20) c.push({ id: 'hrrest', n: [hr.bpm, lim - 20] });
+        else if (hr.bpm < lim - 45) c.push({ id: 'hrok', n: [hr.bpm] });
+      } else if (hr.bpm >= lim) c.push({ id: 'hrhigh', n: [hr.bpm] });
+    }
     if (L.length) {
       var si = L[L.length - 1][8], cur = L.filter(function (x) { return x[8] === si; }), a = stats(cur, me), all = stats(L, me);
       var secs = L[L.length - 1][9] | 0, mins = Math.round(secs / 60);
