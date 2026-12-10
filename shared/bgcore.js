@@ -101,7 +101,7 @@
     if (restKind) parts.push(restLine(meta, restKind));
     return { G: NG, prev: prev, events: r.events, restKind: restKind, ace: ace, parts: parts };
   }
-  // 8.13 (relógio 1.10): Ace ou Winner dito no relógio marca o ÚLTIMO ponto, se foi do lado indicado (não marca ponto novo).
+  // 8.13 (relógio 1.10): Ace ou Winner do relógio (botões ACE/WINNER; a voz saiu no Wear OS 1.22) marca o ÚLTIMO ponto, se foi do lado indicado (não marca ponto novo).
   // Ace só vale se quem ganhou o ponto estava sacando. Devolve { ok, kind, w, parts } (parts: "Ace!" quando a fala de ace está ligada).
   function markLast(G, side, kind, settings) {
     var L = G && G.meta && G.meta.plog, x = L && L.length ? L[L.length - 1] : null, out = { ok: false, kind: kind, w: side, parts: [] };
