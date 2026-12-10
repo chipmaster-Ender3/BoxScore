@@ -299,7 +299,7 @@
   }
   /* 8.16: placar em dois celulares com o principal de tela bloqueada. O nativo lê os eventos do outro celular (sync/{sid}/ev) e chama
      sessionDuoEv; e grava o placar em sync/{sid} pelo REST com o corpo de sessionDuo (o mesmo que a página grava: duoGame). */
-  var DUO_META = ['id', 'names', 'players', 'startedAt', 'playStart', 'limitStart', 'limit', 'surface', 'place', 'marks', 'rest', 'restRun', 'warm', 'plog', 'endedAt'];
+  var DUO_META = ['id', 'names', 'players', 'startedAt', 'playStart', 'limitStart', 'limit', 'surface', 'place', 'marks', 'rest', 'restRun', 'warm', 'plog', 'endedAt', 'uids'];   // 8.94: uids = contas de cada lado (o secundário acerta o lado do relógio)
   function duoGame(G) {
     var m = (G && G.meta) || {}, keep = {};
     DUO_META.forEach(function (k) { if (m[k] !== undefined) keep[k] = m[k]; });
