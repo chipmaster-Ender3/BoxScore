@@ -132,20 +132,20 @@ button { font: inherit; color: inherit; }
 .home { grid-row: 1; grid-column: 1; position: relative; z-index: 6; overflow: hidden; background: #0A1014; color: #EDF2F5; font-family: var(--ui); }
 .home[hidden], .splash[hidden] { display: none; }
 .home .hCourt { position: absolute; inset: 0; width: 100%; height: 100%; }
-.home .hIn { position: relative; height: 100%; box-sizing: border-box; overflow-y: auto; padding: calc(var(--sat, 0px) + 16px) 16px 12px; display: flex; flex-direction: column; gap: 14px; max-width: 640px; margin: 0 auto; }
+.home .hIn { position: relative; min-height: 100%; height: 100%; box-sizing: border-box; overflow-y: auto; padding: calc(var(--sat) + clamp(10px, 2vh, 16px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: clamp(8px, 1.5vh, 14px); max-width: 640px; margin: 0 auto; }
 .home .hCol { display: contents; }
 .home .hNum { font-family: var(--display); font-weight: 900; line-height: 1; }
 .home .hTop { display: flex; align-items: center; justify-content: space-between; }
 .home .hLogo { font-size: 28px; letter-spacing: .5px; } .home .hLogo b, .home .hLime { color: #C8E02A; }
 .home .hTop .av { width: 40px; height: 40px; font-size: 15px; border: 2px solid #C8E02A; }
-.home .hHi { font-size: 14px; color: #8C9DA7; } .home h1 { margin: 4px 0 0; font-size: 34px; text-transform: uppercase; }
+.home .hHi { font-size: 14px; color: #8C9DA7; } .home h1 { margin: 2px 0 0; font-size: clamp(24px, 4.2vh, 34px); text-transform: uppercase; }
 .home .hCard { background: rgba(18,27,33,.9); border: 1px solid #25333B; border-radius: 14px; }
-.home .hHero { padding: 16px; display: flex; align-items: center; gap: 18px; }
-.home .hHero svg { flex-shrink: 0; width: 112px; height: 112px; }
+.home .hHero { padding: clamp(10px, 1.6vh, 16px); display: flex; align-items: center; gap: 18px; }
+.home .hHero svg { flex-shrink: 0; width: clamp(78px, 12vh, 112px); height: clamp(78px, 12vh, 112px); }
 .home .hLbl { font-size: 13px; font-weight: 700; color: #8C9DA7; text-transform: uppercase; letter-spacing: 1px; }
 .home .hSub { font-size: 14px; color: #8C9DA7; line-height: 1.35; } .home .hSub .w { color: #C8E02A; font-weight: 700; } .home .hSub .l { color: #FF8F68; font-weight: 700; }
 .home .hGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.home .hTile { padding: 12px 10px; border-radius: 12px; min-width: 0; }
+.home .hTile { padding: clamp(8px, 1.2vh, 12px) 10px; border-radius: 12px; min-width: 0; }
 .home .hTile .ico { width: 20px; height: 20px; }
 .home .hTile .k { font-size: 12px; color: #8C9DA7; margin-top: 6px; } .home .hTile .hNum { font-size: 22px; margin-top: 2px; white-space: nowrap; }
 .home .hBar { height: 4px; border-radius: 2px; background: #25333B; margin-top: 8px; } .home .hBar i { display: block; height: 4px; border-radius: 2px; }
@@ -155,17 +155,25 @@ button { font: inherit; color: inherit; }
 .home .hLast { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 48px; text-align: left; width: 100%; color: inherit; cursor: pointer; font: inherit; }
 .home .hLast i { width: 8px; height: 36px; border-radius: 4px; background: #C8E02A; flex-shrink: 0; } .home .hLast i.lost { background: #FF8F68; }
 .home .hLast .t { flex: 1; min-width: 0; } .home .hLast .t div:first-child { font-size: 12px; color: #8C9DA7; } .home .hLast .t div + div { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home .hGo { margin-top: auto; min-height: 56px; flex-shrink: 0; border: 0; border-radius: 12px; background: #C8E02A; color: #0E1A22; font: 800 17px var(--ui); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.home .hGo { margin-top: auto; position: sticky; bottom: 0; min-height: 56px; flex-shrink: 0; border: 0; border-radius: 12px; background: #C8E02A; color: #0E1A22; font: 800 17px var(--ui); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
 .home .hGo .ico { width: 22px; height: 22px; stroke: #0E1A22; }
 .home .hSteps { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
 .home .hStep { display: flex; gap: 12px; align-items: flex-start; } .home .hStep b { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; border: 2px solid #25333B; color: #8C9DA7; display: flex; align-items: center; justify-content: center; font: 900 17px var(--display); }
 .home .hStep:first-of-type b { border-color: #C8E02A; color: #C8E02A; } .home .hStep div div:first-child { font-size: 15px; font-weight: 700; } .home .hStep div div + div { font-size: 13px; color: #8C9DA7; line-height: 1.35; }
+@media (orientation: landscape) and (min-width: 700px) {
+  .home .hIn { max-width: 1320px; display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 1.6fr) minmax(230px, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: center; gap: clamp(10px, 2vh, 20px) clamp(14px, 2vw, 28px); padding: calc(var(--sat) + clamp(10px, 3vh, 32px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+  .home .hCol { display: flex; flex-direction: column; gap: clamp(10px, 2vh, 18px); min-height: 0; min-width: 0; }
+  .home .hHero { flex-direction: column; text-align: center; } .home .hHero svg { width: clamp(84px, 18vh, 150px); height: clamp(84px, 18vh, 150px); }
+  .home .hLast .t div + div { white-space: normal; } .home .hGo { position: static; margin-top: 0; }
+}
 @media (orientation: landscape) and (max-height: 560px) {
-  .home .hIn { max-width: none; display: grid; grid-template-columns: 220px minmax(0, 1fr) 220px; grid-template-rows: auto minmax(0, 1fr); align-content: start; padding: calc(var(--sat, 0px) + 10px) max(16px, var(--sar, 0px)) 10px max(16px, var(--sal, 0px)); gap: 10px 14px; }
-  .home .hCol { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
-  .home h1 { font-size: 26px; } .home .hHero { flex-direction: column; gap: 6px; padding: 10px; } .home .hHero svg { width: 84px; height: 84px; } .home .hHero .hNum { font-size: 22px !important; }
-  .home .hTile { padding: 8px 10px; } .home .hTile .ico { width: 16px; height: 16px; } .home .hTile .k { margin-top: 2px; } .home .hTile .hNum { font-size: 19px; } .home .hBar { margin-top: 5px; }
-  .home .hSec { margin-bottom: 6px; } .home .hNote { display: none; } .home .hGo { min-height: 48px; margin-top: auto; }
+  .home .hIn { align-content: start; grid-template-columns: minmax(200px, 1fr) minmax(0, 1.7fr) minmax(190px, 1fr); padding-top: calc(var(--sat) + 10px); gap: 8px 12px; }
+  .home .hCol { gap: 8px; } .home .hTop .av { width: 34px; height: 34px; } .home .hLogo { font-size: 24px; }
+  .home h1 { font-size: 22px; } .home .hHi { font-size: 13px; }
+  .home .hHero { flex-direction: row; text-align: left; padding: 10px; gap: 12px; } .home .hHero svg { width: 72px; height: 72px; } .home .hHero .hNum { font-size: 22px !important; margin: 2px 0 !important; } .home .hSub { font-size: 13px; }
+  .home .hTile { padding: 7px 10px; } .home .hTile .ico { width: 16px; height: 16px; } .home .hTile .k { margin-top: 2px; font-size: 11px; } .home .hTile .hNum { font-size: 19px; } .home .hBar { margin-top: 5px; }
+  .home .hSec { margin-bottom: 5px; font-size: 14px; } .home .hNote { display: none; } .home .hGo { min-height: 48px; }
+  .home .hLast { padding: 8px 10px; } .home .hLast .t div + div { font-size: 14px; }
 }
 .splash { position: fixed; inset: 0; z-index: 100000; background: #0A1014; display: flex; align-items: center; justify-content: center; pointer-events: none; animation: bxSpOut 1.25s ease-in forwards; }
 .splash .spRing { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 3px solid #C8E02A; animation: bxSpRing 1.25s ease-out forwards; opacity: 0; }
@@ -1000,7 +1008,11 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
 
 
 <h1 class="sr">i9Open Placar</h1>
-<div class="splash" id="splash" hidden aria-hidden="true"><div class="spRing"></div><svg class="spBall" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#C8E02A"/><path d="M10 12c10 8 10 24 0 32M46 12c-10 8-10 24 0 32" fill="none" stroke="#0E1A22" stroke-width="3" stroke-linecap="round" stroke-opacity=".55"/></svg><div class="spLogo">i9<b>Open</b></div></div>
+<div class="splash" id="splash" aria-hidden="true"><div class="spRing"></div><svg class="spBall" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#C8E02A"/><path d="M10 12c10 8 10 24 0 32M46 12c-10 8-10 24 0 32" fill="none" stroke="#0E1A22" stroke-width="3" stroke-linecap="round" stroke-opacity=".55"/></svg><div class="spLogo">i9<b>Open</b></div></div>
+<script>   /* 8.99: abertura só ao abrir o app (uma vez por sessão), não ao voltar da Comunidade ou de outra tela */
+window.__bxSpT = (window.performance && performance.now()) || 0;
+try { if (sessionStorage.getItem('bxSplash') && !/[?&]intro=1/.test(location.search)) { document.getElementById('splash').hidden = true; window.__bxSpSkip = 1; } else sessionStorage.setItem('bxSplash', '1'); } catch (x) {}
+</script>
 <div class="app">
   <section class="home" id="home" hidden aria-label="Início"><svg class="hCourt" id="hCourt" preserveAspectRatio="none" aria-hidden="true"></svg><div class="hIn" id="homeIn"></div></section>
   <main class="board" id="board">
@@ -1037,10 +1049,10 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
     <button class="btn primary" id="bUndo" type="button" aria-label="Desfazer o último ponto">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lab">Desfazer</span>
     </button>
+    <span class="grow"></span>
     <button class="btn ghost" id="bHomeProf" type="button" aria-label="Perfil e estatísticas">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span class="lab">Perfil</span>
     </button>
-    <span class="grow"></span>
     <button class="btn ghost" id="bSpeak" type="button" aria-label="Volume da voz: toque para abrir, ou segure e arraste para cima ou para baixo" aria-haspopup="true">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
     <span class="lab">Voz</span></button>
@@ -1376,7 +1388,7 @@ html.nfy .bar { padding-right: max(230px, env(safe-area-inset-right, 0px)); }
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">i9Open Beta 8.99 · Placar 4.120.0</p>
+      <p class="note" id="verNote">i9Open Beta 9.00 · Placar 4.121.0</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -2192,7 +2204,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['i9Open 8.99 · ' + ua].concat(rows.map(function (r) {
+    return ['i9Open 9.00 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -2696,7 +2708,7 @@ try { I18N.applyDom(); } catch (e) {}
       return Promise.all(list.map(function (x) {
         var j = {}; try { j = JSON.parse(x.json || '{}') || {}; } catch (e) {}
         var doc = { v: 1, ver: S(j.ver, 40), dev: S(j.dev, 80), os: Math.max(0, Math.min(99, parseInt(j.os, 10) || 0)), t: Math.max(1, Math.round(+j.t || +x.t || 1)),
-          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '8.99', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
+          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '9.00', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
         return db.collection('wearerr').add(doc).then(function () { done.push(x); }, function (e) { dlog('relogio-erro', 'não subiu: ' + ((e && e.code) || 'erro')); });
       })).then(function () { if (done.length) { dlog('relogio-erro', done.length + ' enviado(s) ao painel'); return w.errorsDone(ids(done)); } });
     }).catch(function () {}).then(function () { werrBusy = false; });
@@ -7141,7 +7153,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '8.99', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '9.00', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -8088,7 +8100,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '8.99', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '9.00', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
@@ -8183,11 +8195,11 @@ try { I18N.applyDom(); } catch (e) {}
   $('bHomeProf').addEventListener('click', function () { $('bProf').click(); });
   window.addEventListener('resize', function () { if (HOME.on) renderHome(); });
   // abertura: ~1,2 s, só ao abrir o app (não ao voltar de outro app); som da raquetada gerado aqui mesmo (Web Audio), sem arquivo
-  function introSound() {
-    if (P.settings.introSnd === false) return;
+  function introSound(late) {
+    if (P.settings.introSnd === false || late > 0.53) return;   // app demorou a abrir: o impacto já passou, sem som
     try {
       var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-      var ac = new A(), t0 = ac.currentTime + 0.48;   // no impacto (40% de 1,25 s)
+      var ac = new A(), t0 = ac.currentTime + Math.max(0.02, 0.48 - late);   // no impacto (40% de 1,25 s desde o primeiro quadro)
       if (ac.state === 'suspended') ac.resume().catch(function () {});
       var n = Math.floor(ac.sampleRate * 0.09), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
       for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
@@ -8203,11 +8215,13 @@ try { I18N.applyDom(); } catch (e) {}
   }
   function introPlay() {
     var sp = $('splash'); if (!sp) return;
-    if (bxDbg && !/[?&]intro=1/.test(location.search)) return;
-    sp.hidden = false; introSound();
+    // a abertura já está na tela desde o primeiro quadro (preta, antes do app); aqui só o som e o fim
+    if (window.__bxSpSkip || (bxDbg && !/[?&]intro=1/.test(location.search))) { sp.hidden = true; return; }
+    var late = Math.max(0, ((window.performance && performance.now()) || 0) - (window.__bxSpT || 0)) / 1000;
+    introSound(late);
     var done = function () { sp.hidden = true; document.removeEventListener('pointerdown', done, true); };
     document.addEventListener('pointerdown', done, true);   // toque pula
-    setTimeout(done, 1300);
+    setTimeout(done, Math.max(0, 1300 - late * 1000));
   }
 
   render(); persist(); wake();
