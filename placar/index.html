@@ -257,6 +257,31 @@ html:not(.homeOn) #bHomeProf, html.homeOn #bUndo, html.homeOn #bSpeak, html.home
 .pf2.wide .pfCols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
 .pf2.wide .pfColH { display: block; } .pf2.wide #pnTabs [data-pt="stats"], .pf2.wide #pnTabs [data-pt="games"] { display: none; }
 
+/* 9.03: nível mais enxuto, botões com cara de botão, código no lugar, tablet em pé */
+.pf2 .lvcH b { font-size: 15px; } .pf2 .lvcI { min-height: 36px; padding: 0 4px; } .pf2 .lvcI span { display: none; } .pf2 .lvcI .ico { width: 20px; height: 20px; stroke: #5FCDEA; }
+.pf2 .lvcV { font-size: 28px; } .pf2 .lvcS.up { color: #C8E02A; } .pf2 .lvcS.dn { color: #FF8F68; } .pf2 .lvcP { font-size: 11px; }
+.pf2 #pTabs button { min-height: 40px; padding: 0 15px; border-radius: 20px; border: 1.5px solid color-mix(in srgb, var(--tc) 60%, transparent); box-shadow: 0 2px 0 rgba(0,0,0,.35); cursor: pointer; }
+.pf2 #pTabs button[aria-selected="true"] { border-color: var(--tc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 22%, transparent); }
+.card.pf2 .prof-top { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.card.pf2 .prof-top .pt-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card.pf2 .prof-top .fr-code { flex-wrap: nowrap; gap: 10px; background: rgba(18,27,33,.92); border: 1px solid #25333B; border-radius: 12px; padding: 6px 8px 6px 12px; }
+.card.pf2 .prof-top .fr-code b { font-size: 22px !important; letter-spacing: .1em !important; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.card.pf2 .prof-top .btns { gap: 8px; }
+.card.pf2 .prof-top .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; font-weight: 800; background: rgba(95,205,234,.16); color: #5FCDEA; border: 1.5px solid rgba(95,205,234,.6); box-shadow: 0 2px 0 rgba(0,0,0,.35); cursor: pointer; }
+.card.pf2 .prof-top #pPriv { background: rgba(169,139,255,.16); color: #A98BFF; border-color: rgba(169,139,255,.6); }
+.card.pf2 .prof-top #pPhotoDel { background: rgba(255,143,104,.14); color: #FF8F68; border-color: rgba(255,143,104,.6); }
+.card.pf2 .prof-top #pCodeCopy { background: rgba(200,224,42,.16); color: #C8E02A; border-color: rgba(200,224,42,.6); min-height: 38px !important; }
+@media (orientation: portrait) and (min-width: 600px) and (min-height: 900px) {   /* tablet em pé: a tela inicial ocupa a altura */
+  .home .hIn { max-width: 900px; gap: clamp(12px, 1.8vh, 22px); }
+  .home h1 { font-size: clamp(34px, 3.6vh, 46px); } .home .hHi { font-size: 16px; }
+  .home .hHero { flex: 1.1; justify-content: center; gap: 28px; } .home .hHero svg { width: clamp(150px, 18vh, 240px); height: clamp(150px, 18vh, 240px); } .home .hHero .hNum { font-size: clamp(34px, 4vh, 52px) !important; } .home .hSub { font-size: 17px; }
+  .home .hCol:nth-child(2) > .hGrid { flex: 1; grid-auto-rows: 1fr; } .home .hCol:nth-child(2) > .hPhy { flex: 1; display: flex; flex-direction: column; } .home .hPhy > .hGrid { flex: 1; grid-auto-rows: 1fr; }
+  .home .hTile { display: flex; flex-direction: column; padding: 16px; } .home .hTile .ico { width: 28px; height: 28px; } .home .hTile .k { margin-top: auto; font-size: 15px; } .home .hTile .hNum { font-size: clamp(28px, 3.6vh, 46px); } .home .hBar, .home .hBar i { height: 6px; }
+  .home .hSec { font-size: 18px; } .home .hNote { font-size: 14px; }
+  .home .hLast.hMore { display: flex; } .home .hLast[data-i="3"] { display: none !important; } .home .hLast { min-height: 60px; } .home .hLast .t div + div { font-size: 17px; }
+  .home .hGo { min-height: 68px; font-size: 20px; margin-top: 0; }
+}
+
 .app { height: 100%; display: grid;   /* 8.07: volta ao normal — preso às bordas (8.05) passava por baixo das barras do Android */  grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
 .board { display: grid; grid-template-columns: minmax(0, 1fr) clamp(150px, 23vw, 230px) minmax(0, 1fr); min-height: 0; }
 .app > .board { grid-row: 1; grid-column: 1; } .app > .bar { grid-row: 2; grid-column: 1; }   /* 8.99: a tela inicial fica por cima do placar */
@@ -1463,7 +1488,7 @@ try { if (sessionStorage.getItem('bxSplash') && !/[?&]intro=1/.test(location.sea
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">i9Open Beta 9.02 · Placar 4.123.0</p>
+      <p class="note" id="verNote">i9Open Beta 9.03 · Placar 4.124.0</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -2279,7 +2304,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['i9Open 9.02 · ' + ua].concat(rows.map(function (r) {
+    return ['i9Open 9.03 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -2783,7 +2808,7 @@ try { I18N.applyDom(); } catch (e) {}
       return Promise.all(list.map(function (x) {
         var j = {}; try { j = JSON.parse(x.json || '{}') || {}; } catch (e) {}
         var doc = { v: 1, ver: S(j.ver, 40), dev: S(j.dev, 80), os: Math.max(0, Math.min(99, parseInt(j.os, 10) || 0)), t: Math.max(1, Math.round(+j.t || +x.t || 1)),
-          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '9.02', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
+          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '9.03', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
         return db.collection('wearerr').add(doc).then(function () { done.push(x); }, function (e) { dlog('relogio-erro', 'não subiu: ' + ((e && e.code) || 'erro')); });
       })).then(function () { if (done.length) { dlog('relogio-erro', done.length + ' enviado(s) ao painel'); return w.errorsDone(ids(done)); } });
     }).catch(function () {}).then(function () { werrBusy = false; });
@@ -4597,7 +4622,9 @@ try { I18N.applyDom(); } catch (e) {}
           var strip = document.createElement('div'); strip.className = 'pfStrip';
           strip.innerHTML = keys.map(function (k, i) { return '<div class="' + (k === on ? 'on' : '') + '" style="--c:' + COL[sys === 'abc' ? i * 2 + 1 : i] + '"><i></i><b>' + pfEsc(k) + '</b></div>'; }).join('');
           var hd = box.querySelector('.lvcH'); box.insertBefore(strip, hd ? hd.nextSibling : box.firstChild);
-          if (c.trend > 0.05 || c.trend < -0.05) { var tr = document.createElement('span'); tr.className = c.trend > 0 ? 'lvcUp' : 'lvcDn'; tr.textContent = (c.trend > 0 ? '▲ ' : '▼ ') + (c.trend > 0 ? T("subindo") : T("descendo")); if (hd) hd.insertBefore(tr, hd.lastChild); }
+          var mt = box.querySelector('.lvcM'), why = mt && mt.nextElementSibling;   // 9.03: o texto longo sobre quais partidas contam sai daqui (fica no "Como é calculado")
+          if (why && why.classList.contains('hint')) why.remove();
+          var ss = box.querySelector('.lvcS'); if (ss && c.trend) ss.classList.add(c.trend > 0.05 ? 'up' : c.trend < -0.05 ? 'dn' : 'eq');
         }
       } catch (x) {}
     }
@@ -7312,7 +7339,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '9.02', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '9.03', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -8259,7 +8286,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '9.02', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '9.03', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
