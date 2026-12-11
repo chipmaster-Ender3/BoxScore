@@ -365,6 +365,14 @@
     if (!w.paused && w.phaseStart) o.pe = Math.round(+w.phaseStart + (w.plan[i].sec | 0) * 1000);
     return o;
   }
+  // 8.98: fim da partida para o relógio mesmo sem o placar final (o principal encerrou e o documento sumiu ou fechou): mesmo id, end: 1.
+  function wearEnd(json) {
+    var o; try { o = JSON.parse(json); } catch (e) { return json; }
+    if (!o || !o.on) return json;
+    o.end = 1; o.p = ['', '']; o.sv = -1; o.k = 0; o.kp = -1; delete o.ss; delete o.w; if (!o.t1) o.t1 = Date.now();
+    return JSON.stringify(o);
+  }
+  function sessionWearEnd() { if (!S) return JSON.stringify({ v: 2, on: 0 }); if (S.wEnd) return ''; S.wEnd = 1; S.wq++; return wearEnd(wearScore(S.G, S.wid, S.wq, S.look)); }
   function sessionWear() { if (!S) return JSON.stringify({ v: 2, on: 0 }); S.wq++; return wearScore(S.G, S.wid, S.wq, S.look); }
 
   /* 7.87: pronúncia só no texto que vai para a voz (a tela continua "ACE"). Cada voz lê do seu jeito:
@@ -381,7 +389,7 @@
   }
 
   return {
-    say: say, SAY: SAY, wearScore: wearScore, wearWarm: wearWarm, sessionWear: sessionWear,
+    say: say, SAY: SAY, wearScore: wearScore, wearWarm: wearWarm, sessionWear: sessionWear, wearEnd: wearEnd, sessionWearEnd: sessionWearEnd,
     LOCK_MS: LOCK_MS, MODES: MODES, GN: GN,
     spokenDur: spokenDur, restLine: restLine, speakNames: speakNames, alertInfo: alertInfo, alertText: alertText, serveLine: serveLine, setText: setText,
     applyPoint: applyPoint, applyUndo: applyUndo, info: info,
