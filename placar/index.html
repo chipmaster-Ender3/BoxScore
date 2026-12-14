@@ -239,7 +239,7 @@ html:not(.homeOn) #bHomeProf, html.homeOn #bUndo, html.homeOn #bSpeak, html.home
 
 /* 9.02: Perfil no estilo da tela inicial (escuro, ícones e números coloridos) */
 .card.pf2 { --panel: #0F171C; --bg: #121B21; --ink: #EDF2F5; --line: #25333B; --muted: #8C9DA7; background-color: #0A1014; background-size: 100% 100%; color: #EDF2F5; border-color: #25333B; }
-.pf2 .card-head { margin-bottom: 14px; } .pf2 .card-head h2 { font: 900 26px/1 var(--display); text-transform: uppercase; color: #EDF2F5; } .pf2 .card-head .grow { flex: 1; }
+.pf2 .card-head { margin-bottom: 14px; } .pf2 .card-head h2 { font: 900 26px/1 var(--display); text-transform: none; color: #EDF2F5; } .pf2 .card-head .grow { flex: 1; }
 .pf2 .card-head .btn { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 12px; border: 0; background: rgba(255,255,255,.07); color: #EDF2F5; }
 .pf2 .card-head .pfEdit { background: rgba(200,224,42,.16); color: #C8E02A; } .pf2 .card-head .pfEdit .ico { stroke: #C8E02A; }
 .pfHero { display: grid; gap: 12px; margin-bottom: 14px; }
@@ -470,13 +470,8 @@ html:not(.homeOn) #bHomeProf, html.homeOn #bUndo, html.homeOn #bSpeak, html.home
 .pn2 .pcard label.check input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: #8C9DA7; transition: transform .15s; }
 .pn2 .pcard label.check input[type="checkbox"]:checked { background: var(--tc); border-color: var(--tc); } .pn2 .pcard label.check input[type="checkbox"]:checked::after { transform: translateX(20px); background: #0E1A22; } .pn2 .npane .opt-ic .ico { stroke: var(--tc); }
 
-@media (min-width: 1000px) and (orientation: landscape) {
-  .card.pn2 { width: min(1240px, 100%); }
-  .pn2 > .grid { grid-template-columns: 1.15fr 1fr 1fr; align-items: start; column-gap: 20px; }
-  .pn2 > .grid > .prebar, .pn2 > .grid > #preHint, .pn2 > .grid > #preBox { grid-column: 1 / -1; } .pn2 #ngTabs { display: none !important; }
-  .pn2 .npane, .pn2 .npane[hidden] { display: flex !important; flex-direction: column; gap: 12px; min-width: 0; }
-  .pn2 [data-npane="players"] { grid-column: 1; grid-row: 4 / span 2; } .pn2 [data-npane="fmt"] { grid-column: 2; grid-row: 4 / span 2; } .pn2 [data-npane="court"] { grid-column: 3; grid-row: 4; } .pn2 [data-npane="warm"] { grid-column: 3; grid-row: 5; }
-  .pn2 .actions.stick { flex-direction: row; align-items: center; } .pn2 .pnSum { flex: 1; } .pn2 #ngGo { width: 320px; flex: 0 0 auto; }
+/* 9.28: no computador o Novo jogo fica em abas, como no celular (pedido do Leandro: as 3 colunas juntas eram informação demais) */
+@media (min-width: 1000px) and (orientation: landscape) { .card.pn2 { width: min(760px, 100%); } }
 }
 
 /* 9.11: "Não estou jogando" numa linha só */
@@ -1204,7 +1199,8 @@ textarea.copybox { width: 100%; min-height: 84px; border: 1px solid var(--line);
 }
 @media (max-height: 480px) { .bar .btn { min-height: 48px; } }
 /* 9.28: com a tela inicial aberta, a barra de baixo fica escura, no tom do fundo de quadra (antes ficava branca no tema claro) */
-html.homeOn .bar { background: #0E161B; border-top-color: #1E2A31; color: #EDF2F5; } html.homeOn .bar .btn { color: #EDF2F5; } html.homeOn .bar .btn:hover { border-color: #3B4A53; } html.homeOn .bar .btn .ico { stroke: currentColor; }
+.bar { background: #0E161B; border-top-color: #1E2A31; color: #EDF2F5; } .bar .btn { color: #EDF2F5; } .bar .btn:hover { border-color: #3B4A53; } .bar .btn .ico { stroke: currentColor; }   /* 9.28: escura também durante a partida */
+.bar .btn.primary { background: #C8E02A; color: #0E1A22; border-color: #C8E02A; }
 @media (prefers-reduced-motion: reduce) { .side.flash .pts { animation: none; } .side { transition: none; } .tball { transition: none; } }
 
 /* Beta 1.2: o selo "Powered by Netlify" cobre o canto inferior direito; reserva espaço para o botão Novo jogo */
@@ -2294,7 +2290,7 @@ try { if (sessionStorage.getItem('bxSplash') && !/[?&]intro=1/.test(location.sea
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">i9Open Beta 9.28 · Placar 4.144.1</p>
+      <p class="note" id="verNote">i9Open Beta 9.29 · Placar 4.144.2</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -3137,7 +3133,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['i9Open 9.28 · ' + ua].concat(rows.map(function (r) {
+    return ['i9Open 9.29 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -3680,7 +3676,7 @@ try { I18N.applyDom(); } catch (e) {}
       return Promise.all(list.map(function (x) {
         var j = {}; try { j = JSON.parse(x.json || '{}') || {}; } catch (e) {}
         var doc = { v: 1, ver: S(j.ver, 40), dev: S(j.dev, 80), os: Math.max(0, Math.min(99, parseInt(j.os, 10) || 0)), t: Math.max(1, Math.round(+j.t || +x.t || 1)),
-          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '9.28', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
+          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '9.29', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
         return db.collection('wearerr').add(doc).then(function () { done.push(x); }, function (e) { dlog('relogio-erro', 'não subiu: ' + ((e && e.code) || 'erro')); });
       })).then(function () { if (done.length) { dlog('relogio-erro', done.length + ' enviado(s) ao painel'); return w.errorsDone(ids(done)); } });
     }).catch(function () {}).then(function () { werrBusy = false; });
@@ -5700,7 +5696,7 @@ try { I18N.applyDom(); } catch (e) {}
   }
 
   // ===== 9.02: Perfil no estilo da tela inicial =====
-  function pfWide() { try { return window.matchMedia('(min-width: 1000px) and (orientation: landscape)').matches; } catch (x) { return false; } }
+  function pfWide() { return false; }   // 9.28: no computador o Perfil também fica em abas (Visão, Estatísticas, Jogos, Dados), como no celular
   var PFI = { pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2 7-6 7-3 0-5-2-6-4l-2-4a1.5 1.5 0 0 1 2.6-1.5L8 13"/>',
     back: '<path d="M4 16c3-8 11-9 16-5M16 7l4 4-5 2"/>', racket: '<ellipse cx="9.5" cy="9.5" rx="5" ry="7" transform="rotate(-45 9.5 9.5)"/><path d="M13 13l7 7"/>',
@@ -9192,7 +9188,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '9.28', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '9.29', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -10141,7 +10137,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '9.28', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '9.29', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
