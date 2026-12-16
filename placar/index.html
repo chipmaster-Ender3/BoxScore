@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><script>/* 7.72: aplica o visual do placar (tema da quadra, cores, claro/escuro) antes de desenhar, para não piscar o Clássico */try{var L=JSON.parse(localStorage.getItem('boxscore.placar.look')||'null');if(L){var R=document.documentElement;if(L.b)R.setAttribute('data-board',L.b);if(L.t)R.setAttribute('data-theme',L.t);if(L.s)R.style.cssText=L.s;}}catch(e){}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:var(--sat);padding-bottom:var(--sab)}html{scroll-padding-top:var(--sat)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.h-tour{display:flex;align-items:center;gap:6px;font:700 13px/1.3 var(--ui,inherit);color:var(--muted,#888);margin-top:4px}.h-tour .ico{width:16px;height:16px;flex:none}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><script>/* 7.72: aplica o visual do placar (tema da quadra, cores, claro/escuro) antes de desenhar, para não piscar o Clássico */try{var L=JSON.parse(localStorage.getItem('boxscore.placar.look')||'null');if(L){var R=document.documentElement;if(L.b)R.setAttribute('data-board',L.b);if(L.t)R.setAttribute('data-theme',L.t);if(L.s)R.style.cssText=L.s;}}catch(e){}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:var(--sat);padding-bottom:var(--sab)}html{scroll-padding-top:var(--sat)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.h-tour{display:flex;align-items:center;gap:6px;font:700 13px/1.3 var(--ui,inherit);color:var(--muted,#888);margin-top:4px}.h-tour .ico{width:16px;height:16px;flex:none}
 .acebtn{position:absolute;top:10px;right:10px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:2px solid currentColor;background:var(--ball,#c8e02a);color:#20290a;font:800 16px/1 var(--ui,system-ui);box-shadow:0 4px 14px rgba(0,0,0,.25);animation:acein .18s ease-out}.acebtn .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .acemark{pointer-events:none;font-size:20px;padding:12px 20px}.acemark .ico{width:24px;height:24px}.acehold{overflow:hidden;font-size:16px}.acehold::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:0;background:#20290a;animation:acefill var(--d,650ms) linear forwards}@keyframes acefill{to{width:100%}}@keyframes acein{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 .ssec{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font:800 13px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.ssec .ico{width:18px;height:18px}.spane>.ssec:first-child{margin-top:4px}.srow{gap:12px;padding:6px 0;border-bottom:1px solid var(--line);min-height:56px}.srow input[type=checkbox]{order:3;margin-left:auto;width:24px;height:24px;flex:none}.sic{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:var(--bg);color:var(--ink)}.sic .ico{width:20px;height:20px}.field.srowf{display:flex;flex-direction:row;align-items:center;gap:12px;padding:6px 0;margin:0;border-bottom:1px solid var(--line)}.srowf .sgrow{flex:1;min-width:0;display:grid;gap:4px}.srowf .sgrow label{font:400 16px/1.25 var(--ui);letter-spacing:0;text-transform:none;color:var(--ink)}.srowf select{width:100%}#sTest .ico{width:18px;height:18px;vertical-align:-3px}
@@ -459,6 +459,8 @@ html:not(.homeOn) #bHomeProf, html.homeOn #bUndo, html.homeOn #bSpeak, html.home
 .pn2 .pnPreT small { font-size: 11.5px; }
 .pn2 .vsrow .btn.swapbtn.swapbtn { background: #0E1A22; border: 1.5px solid #25333B; box-shadow: none; padding: 0; }
 .pn2 .actions.stick .btn { flex: 0 0 auto; }
+/* 9.34: no celular, enquanto o teclado está aberto, o rodapé fixo das janelas some (no iPhone ele ficava por cima do campo) */
+html.kbOpen .sheet .actions.stick { display: none; }
 .pn2 .npane .pcard .opt-ic.opt-ic, .pn2 .npane .pnOpt .opt-ic.opt-ic, .pn2 #fNoMe .opt-ic { background: color-mix(in srgb, var(--tc) 16%, transparent) !important; border: 0 !important; color: var(--tc) !important; }
 .pn2 .pnOpt.pnOpt, .pn2 .npane .pcard.pcard { border: 1px solid #25333B !important; background: rgba(18,27,33,.92) !important; box-shadow: none !important; }
 .pn2 .pnSide .nrow input { padding-right: 38px; font-size: 14px; } .pn2 .pnSide .sbtn { width: 32px; height: 32px; right: 3px; } .pn2 .pnSide .sbtn .ico { width: 16px; height: 16px; }
@@ -2468,7 +2470,7 @@ try { if (sessionStorage.getItem('bxSplash') && !/[?&]intro=1/.test(location.sea
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">i9Open Beta 9.33 · Placar 4.148.0</p>
+      <p class="note" id="verNote">i9Open Beta 9.34 · Placar 4.149.0</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -3311,7 +3313,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['i9Open 9.33 · ' + ua].concat(rows.map(function (r) {
+    return ['i9Open 9.34 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -3808,13 +3810,32 @@ try { I18N.applyDom(); } catch (e) {}
       // 8.05/8.07: no app Android o documento já fica entre a barra de status e a de navegação (prints do S24 Ultra), mas o
       // WebView ainda informa a margem da barra de navegação (~48 px), que a barra de botões somava de novo → faixa vazia
       // embaixo. No Android as margens do sistema ficam em 0 (o .app continua com a altura do documento, entre as barras).
-      document.documentElement.classList.toggle('noinset', !!and);
-      if (and && !insetFix.logged) { insetFix.logged = 1; var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-bottom,0px);width:env(safe-area-inset-top,0px)';
+      // 9.34 (fotos do Leandro no iPhone: faixa escura atrás do relógio e sobra embaixo da barra): se o app do iPhone também
+      // mostra o site entre as barras (a janela é mais baixa que a tela), a barra de botões não soma a margem de baixo de novo.
+      var ios = C && C.getPlatform && C.getPlatform() === 'ios', inset = false;
+      if (ios) { var big = Math.max(screen.width, screen.height), win = Math.max(window.innerWidth, window.innerHeight); inset = big - win > 20 && !document.documentElement.classList.contains('kbOpen'); }
+      document.documentElement.classList.toggle('noinset', !!and || inset);
+      if ((and || ios) && !insetFix.logged) { insetFix.logged = 1; var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-bottom,0px);width:env(safe-area-inset-top,0px)';
         document.body.appendChild(pr); var rb = pr.getBoundingClientRect(); pr.remove();
         try { dlog('tela', 'tela ' + screen.width + 'x' + screen.height + ' janela ' + window.innerWidth + 'x' + window.innerHeight + ' margens ' + Math.round(rb.width) + '/' + Math.round(rb.height) + ' html ' + document.documentElement.clientHeight + ' vv ' + (window.visualViewport ? Math.round(window.visualViewport.height) : '-')); } catch (e) {} }
     } catch (e) {}
   }
   insetFix(); window.addEventListener('resize', insetFix);
+  (function () {   // 9.34: teclado aberto (celular): esconde o rodapé fixo e põe o campo no meio da tela
+    var touch = false; try { touch = matchMedia('(pointer: coarse)').matches; } catch (x) {}
+    if (!touch) return;
+    var isTxt = function (e) { return e && ((e.tagName === 'INPUT' && !/^(checkbox|radio|range|file|button|submit|color)$/i.test(e.type)) || e.tagName === 'TEXTAREA'); };
+    var tOff = 0;
+    document.addEventListener('focusin', function (ev) {
+      var e = ev.target; if (!isTxt(e) || !e.closest('.sheet')) return;
+      clearTimeout(tOff); document.documentElement.classList.add('kbOpen');
+      setTimeout(function () { try { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 350);
+    });
+    document.addEventListener('focusout', function (ev) {
+      if (!isTxt(ev.target)) return;
+      tOff = setTimeout(function () { if (!isTxt(document.activeElement)) document.documentElement.classList.remove('kbOpen'); }, 120);
+    });
+  })();
   var fitCv = null;
   function fitPts() {
     // 8.03: mede e ajusta em até 4 passos, partindo do tamanho que ficou na tela. Assim funciona mesmo quando o Android aumenta
@@ -3836,7 +3857,23 @@ try { I18N.applyDom(); } catch (e) {}
       var r = ratio(); if (r >= 0.995) break;
       for (i = 0; i < 2; i++) { p = $('pts' + i); if (p.classList.contains('small')) continue; var cur = parseFloat(p.style.fontSize) || parseFloat(getComputedStyle(p).fontSize); p.style.fontSize = (cur * r * 0.98).toFixed(1) + 'px'; }
     }
+    ptsCenter();
   }
+  function ptsCenter() {   // 9.34: medidas de layout (offsetTop), que não mudam com a animação do ponto nem com o deslocamento
+    for (var t = 0; t < 2; t++) {
+      var q = $('pts' + t), sd = $('side' + t); if (!q || !sd) continue;
+      if (!q.textContent || q.classList.contains('small') || !q.offsetHeight) { q.style.translate = ''; continue; }
+      var cs = getComputedStyle(sd), w = sd.querySelector('.who'), ft = sd.querySelector('.foot');
+      var pTop = q.offsetTop, pBot = pTop + q.offsetHeight;
+      var top = w.offsetTop + w.offsetHeight + 10, bot = sd.clientHeight - parseFloat(cs.paddingBottom) - 10;
+      var tr = $('track' + t), fs = $('fsv' + t);
+      if ((tr && tr.style.visibility !== 'hidden') || (fs && fs.textContent)) bot = Math.min(bot, ft.offsetTop - 10);   // com o saque nesta metade, não entra no rodapé
+      var want = sd.clientHeight / 2 - (pTop + pBot) / 2;
+      want = Math.max(top - pTop, Math.min(bot - pBot, want));
+      q.style.translate = (Math.abs(want) >= 2 && top - pTop <= bot - pBot) ? '0 ' + Math.round(want) + 'px' : '';
+    }
+  }
+
   window.addEventListener('resize', function () { try { fitPts(); } catch (e) {} });
   try { document.fonts.ready.then(function () { try { fitPts(); } catch (e) {} }); } catch (e) {}
   // 8.09 (relógio 1.5): erros do app do relógio. O nativo guarda (e já confirmou ao relógio); aqui vão ao painel "Uso do app"
@@ -3854,7 +3891,7 @@ try { I18N.applyDom(); } catch (e) {}
       return Promise.all(list.map(function (x) {
         var j = {}; try { j = JSON.parse(x.json || '{}') || {}; } catch (e) {}
         var doc = { v: 1, ver: S(j.ver, 40), dev: S(j.dev, 80), os: Math.max(0, Math.min(99, parseInt(j.os, 10) || 0)), t: Math.max(1, Math.round(+j.t || +x.t || 1)),
-          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '9.33', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
+          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '9.34', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
         return db.collection('wearerr').add(doc).then(function () { done.push(x); }, function (e) { dlog('relogio-erro', 'não subiu: ' + ((e && e.code) || 'erro')); });
       })).then(function () { if (done.length) { dlog('relogio-erro', done.length + ' enviado(s) ao painel'); return w.errorsDone(ids(done)); } });
     }).catch(function () {}).then(function () { werrBusy = false; });
@@ -9391,7 +9428,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '9.33', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '9.34', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -10374,7 +10411,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '9.33', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '9.34', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
