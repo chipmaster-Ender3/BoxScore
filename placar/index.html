@@ -1081,6 +1081,30 @@ textarea.copybox { width: 100%; min-height: 84px; border: 1px solid var(--line);
   padding: max(12px, var(--sat)) max(14px, env(safe-area-inset-right, 0px)) max(14px, var(--sab)) max(14px, env(safe-area-inset-left, 0px));
 }
 .warm > * { width: 100%; max-width: 900px; min-width: 0; }
+/* 9.33: Aquecimento e Descanso com as cores do estilo novo (mesma montagem; só cores) */
+.warm { background: radial-gradient(120% 70% at 50% 0%, #16242C 0%, #0E161B 60%, #0A1014 100%); color: #EDF2F5; }
+.warm .w-step { --pc: #DCE3E8; background: rgba(18,27,33,.92); border-color: #25333B; color: #EDF2F5; }
+.warm .w-step[data-k="quad"] { --pc: #5FCDEA; } .warm .w-step[data-k="fundo"] { --pc: #C8E02A; } .warm .w-step[data-k="vol"] { --pc: #A98BFF; } .warm .w-step[data-k="saq"] { --pc: #FFE94A; }
+.warm .w-step .opt-ic { background: color-mix(in srgb, var(--pc) 16%, transparent); border-color: transparent; color: var(--pc); } .warm .w-step .opt-ic .ico { stroke: var(--pc); }
+.warm .w-st small { color: #8C9DA7; }
+.warm .w-step .w-pg span { background: var(--pc); }
+.warm .w-step.now { background: color-mix(in srgb, var(--pc) 12%, #121B21); border-color: var(--pc); color: #EDF2F5; }
+.warm .w-step.now .opt-ic { background: var(--pc); border-color: var(--pc); } .warm .w-step.now .opt-ic .ico { stroke: #0E1A22; } .warm .w-step.now small { color: #C9D3D9; opacity: 1; }
+.warm .w-step.done .opt-ic { background: rgba(200,224,42,.16); border-color: transparent; } .warm .w-step.done .opt-ic .ico { stroke: #C8E02A; } .warm .w-step.done .w-pg span { background: #C8E02A; }
+.warm .w-step.done { opacity: .75; }
+.warm .w-prog { background: #25333B; } .warm .w-prog span { background: #C8E02A; }
+.warm .w-time { color: #EDF2F5; }
+.warm .w-total { color: #8C9DA7; } .warm #wServe { color: #C8E02A; } .warm #wTotal { color: #FFE94A; }
+.warm .w-main:focus-visible { outline-color: #C8E02A; }
+.warm .pcard.w-tipc { background: rgba(18,27,33,.92); border: 1px solid #25333B; box-shadow: none; }
+.warm .w-tipc .opt-ic { background: rgba(255,233,74,.16); border-color: transparent; } .warm .w-tipc .opt-ic .ico { stroke: #FFE94A; }
+.warm .w-srvc .opt-ic { background: rgba(200,224,42,.16); } .warm .w-srvc .opt-ic .ico { stroke: #C8E02A; }
+.warm .w-tip { color: #EDF2F5; }
+.warm .w-btns .btn:not(.primary) { background: rgba(220,227,232,.06); color: #DCE3E8; border: 1.5px solid rgba(220,227,232,.35); box-shadow: none; }
+.warm .w-btns .btn:not(.primary) .ico { stroke: currentColor; }
+.warm #wRestart, .warm #rPlus { color: #5FCDEA; border-color: rgba(95,205,234,.55); background: rgba(95,205,234,.08); }
+.warm #rUndo { color: #FFE94A; border-color: rgba(255,233,74,.55); background: rgba(255,233,74,.08); }
+.warm .btn.primary { background: #C8E02A; color: #0E1A22; border-color: #C8E02A; }
 .w-hero.end-hero { margin: 0; padding: 14px 16px 16px; border-radius: 18px; min-height: clamp(150px, 28vh, 250px);
   background: linear-gradient(180deg, rgba(5,10,14,.3) 0%, rgba(5,10,14,.1) 38%, rgba(5,10,14,.8) 100%), var(--hero, linear-gradient(135deg, #2F7A4A, #B9542A)) 70% 45% / cover no-repeat; }
 .w-hero .end-top { flex-wrap: wrap; }
@@ -2444,7 +2468,7 @@ try { if (sessionStorage.getItem('bxSplash') && !/[?&]intro=1/.test(location.sea
       <div class="actions"><button class="btn" type="button" id="sManage">Gerenciar dados salvos</button></div>
       <label class="check srow"><span class="sic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><input type="checkbox" id="sTel"> Enviar estatísticas de uso</label>
       <span class="hint" id="sTelHint">Só contagens anônimas de uso dos recursos (ex.: quantas partidas, se usou a pulseira), para melhorar o app. Nunca nomes, placares, mensagens, fotos ou local.</span>
-      <p class="note" id="verNote">i9Open Beta 9.32 · Placar 4.147.0</p>
+      <p class="note" id="verNote">i9Open Beta 9.33 · Placar 4.148.0</p>
     </div>
     <div class="actions"><button class="btn primary" type="button" data-close>Pronto</button></div>
   </div>
@@ -3287,7 +3311,7 @@ try { I18N.applyDom(); } catch (e) {}
       .sort(function (a, b) { return a[0] - b[0]; });
     var hh = function (t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
     var ua = (navigator.userAgent || '').replace(/^.*?\(([^)]*)\).*$/, '$1');
-    return ['i9Open 9.32 · ' + ua].concat(rows.map(function (r) {
+    return ['i9Open 9.33 · ' + ua].concat(rows.map(function (r) {
       return hh(r[0]) + ' ' + r[1] + (r[1] === 'tick' ? ' x' + r[2] + ' até ' + hh(r[3]).slice(6) : (r[2] ? ' ' + r[2] : ''));
     })).join('\n');
   }
@@ -3830,7 +3854,7 @@ try { I18N.applyDom(); } catch (e) {}
       return Promise.all(list.map(function (x) {
         var j = {}; try { j = JSON.parse(x.json || '{}') || {}; } catch (e) {}
         var doc = { v: 1, ver: S(j.ver, 40), dev: S(j.dev, 80), os: Math.max(0, Math.min(99, parseInt(j.os, 10) || 0)), t: Math.max(1, Math.round(+j.t || +x.t || 1)),
-          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '9.32', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
+          th: S(j.th, 40), e: S(j.e, 500), st: S(j.st, 4000), test: j.test === 1 || j.test === true, build: '9.33', plat: window.BX_NATIVE === 'ios' ? 'ios' : 'android', at: FV.serverTimestamp() };
         return db.collection('wearerr').add(doc).then(function () { done.push(x); }, function (e) { dlog('relogio-erro', 'não subiu: ' + ((e && e.code) || 'erro')); });
       })).then(function () { if (done.length) { dlog('relogio-erro', done.length + ' enviado(s) ao painel'); return w.errorsDone(ids(done)); } });
     }).catch(function () {}).then(function () { werrBusy = false; });
@@ -4561,7 +4585,7 @@ try { I18N.applyDom(); } catch (e) {}
   function buildBar() {
     var w = G.meta.warm, bar = $('wBar'); bar.innerHTML = '';
     w.plan.forEach(function (p) {
-      var st = document.createElement('div'); st.className = 'w-step';
+      var st = document.createElement('div'); st.className = 'w-step'; st.setAttribute('data-k', p.k);   // 9.33: cor de cada fase
       st.innerHTML = '<span class="opt-ic">' + SVG0.replace('class="ico"', 'class="ico ph-i"') + PH_ICON[p.k] + '</svg>' + ICO_OK + '</span><span class="w-st"><b></b><small></small></span><i class="w-pg"><span></span></i>';
       st.querySelector('b').textContent = PH_SHORT[p.k]; st.querySelector('small').textContent = clk(p.sec);
       bar.appendChild(st);
@@ -9367,7 +9391,7 @@ try { I18N.applyDom(); } catch (e) {}
     b.disabled = true; err.textContent = '';
     var doc = { topic: $('ctTopic').value, msg: msg.slice(0, 2000), email: em.slice(0, 120), uid: sy.user ? sy.user.uid : null,
       name: String((P.sync.acct && P.sync.acct.name) || '').slice(0, 80), lang: String(P.settings.lang || 'pt-BR').slice(0, 8),
-      build: '9.32', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
+      build: '9.33', plat: String(window.BX_NATIVE || 'web').slice(0, 12), at: firebase.firestore.FieldValue.serverTimestamp() };
     var files = CTF.filter(function (f) { return f.parts; }), fk = '';
     if (files.length) {   // 7.88: anexos em partes, numa subcoleção que só a equipe lê; fk é a chave que só esta mensagem conhece
       fk = rndKey(28); doc.fk = fk; doc.files = files.map(function (f) { return { n: f.name.slice(0, 80), t: f.type, s: f.size, p: f.parts.length }; });
@@ -10350,7 +10374,7 @@ try { I18N.applyDom(); } catch (e) {}
   // Beta 7.8: telemetria de uso (shared/telemetry.js) e versão da ponte do app nativo na linha de versão
   try {
     if (window.BXTel) {
-      BXTel.init({ module: 'placar', build: '9.32', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
+      BXTel.init({ module: 'placar', build: '9.33', lang: P.settings.lang || 'pt-BR', getDb: function () { return sy.ready ? sy.db : null; }, getUid: function () { return P.sync.signedIn && sy.user ? sy.user.uid : null; } });
       tel('p_open');
       $('sTel').checked = BXTel.isOn();
       $('sTel').addEventListener('change', function () { BXTel.setOn(this.checked); showToast(this.checked ? T("Estatísticas de uso ligadas. Obrigado!") : T("Estatísticas de uso desligadas.")); });
